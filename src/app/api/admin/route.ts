@@ -333,14 +333,10 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   } catch (err) {
-    return NextResponse.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : "Error procesando acción administrativa.",
-      },
-      { status: 500 }
-    );
+    const message =
+      err instanceof Error
+        ? err.message
+        : "Error procesando la solicitud.";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

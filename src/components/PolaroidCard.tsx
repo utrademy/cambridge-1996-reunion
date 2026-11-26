@@ -46,8 +46,14 @@ export function PolaroidCard({
             fill
             sizes="(max-width: 640px) 290px, (max-width: 1024px) 45vw, 360px"
             priority={priority}
-            unoptimized={asset.thumb_url.startsWith("data:")}
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            unoptimized={
+              asset.thumb_url.startsWith("data:") ||
+              asset.thumb_url.startsWith("/api/") ||
+              asset.thumb_url.includes("blob.vercel-storage.com")
+            }
+            className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
+              asset.height > asset.width ? "object-[center_22%]" : "object-center"
+            }`}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end justify-between p-3">
             <span className="rounded bg-[#142B53]/90 px-2.5 py-1 text-xs font-medium text-[#F6F2E9]">

@@ -159,7 +159,11 @@ export function LightboxModal({
               alt={current.title}
               fill
               sizes="90vw"
-              unoptimized={current.preview_url.startsWith("data:")}
+              unoptimized={
+                current.preview_url.startsWith("data:") ||
+                current.preview_url.startsWith("/api/") ||
+                current.preview_url.includes("blob.vercel-storage.com")
+              }
               className="object-contain"
             />
           </div>

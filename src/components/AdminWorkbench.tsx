@@ -69,7 +69,7 @@ interface AdminDataBundle {
 }
 
 const CATEGORIES_BY_YEAR: Record<1996 | 2026, MediaCategory[]> = {
-  1996: ["Anuario", "Compañeros", "Profesores", "Actividades"],
+  1996: ["Anuario", "Compañeros", "Profesores", "Actividades", "Campus"],
   2026: ["Reencuentro 2026", "Reunión 2024", "Reunión 2016"],
 };
 
@@ -97,6 +97,7 @@ const ALL_MEDIA_CATEGORIES: Array<{
   { year: 1996, category: "Compañeros", label: "Galería 1996 · Compañeros" },
   { year: 1996, category: "Profesores", label: "Galería 1996 · Profesores" },
   { year: 1996, category: "Actividades", label: "Galería 1996 · Actividades" },
+  { year: 1996, category: "Campus", label: "Galería 1996 · Campus" },
 ];
 
 const ADMIN_NAV: Array<{
@@ -373,9 +374,16 @@ export function AdminWorkbench({
             },
           }),
         });
-        if (res.ok) {
-          uploadedCount += 1;
+        if (!res.ok) {
+          const body = (await res.json().catch(() => null)) as {
+            error?: string;
+          } | null;
+          throw new Error(
+            body?.error ||
+              "Una fotografía no se pudo guardar. No quedó publicada."
+          );
         }
+        uploadedCount += 1;
       }
       setUploadCustomTitle("");
       setUploadCustomCaption("");
@@ -497,6 +505,17 @@ export function AdminWorkbench({
           </span>
           <span className="text-xs text-[#F6F2E9]/90">
             Sincronización en vivo activa con el sitio público
+          </span>
+          <span
+            className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold ${
+              data.isDemoMode
+                ? "bg-[#A52728]/30 text-[#FECACA]"
+                : "bg-emerald-500/25 text-emerald-100"
+            }`}
+          >
+            {data.isDemoMode
+              ? "Sin Blob: las subidas NO se guardan en producción"
+              : "Persistencia Blob activa (fotos + mensajes)"}
           </span>
         </div>
 

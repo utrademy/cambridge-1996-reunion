@@ -11,6 +11,8 @@
     "test:e2e": "node scripts/with-node22.cjs e2e/verify-routes.mjs"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/blob": "^2.9.0",
     "lucide-react": "^1.70.0",
     "motion": "^14.10.1",
     "next": "16.4.5",

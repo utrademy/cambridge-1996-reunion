@@ -13,6 +13,7 @@ const CATEGORIES_1996: Array<"Todas" | MediaCategory> = [
   "Compañeros",
   "Profesores",
   "Actividades",
+  "Campus",
 ];
 
 const CATEGORIES_2026: Array<"Todas" | MediaCategory> = [

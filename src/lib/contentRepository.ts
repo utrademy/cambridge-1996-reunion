@@ -58,6 +58,7 @@ const ARCHIVE_1996_CATEGORIES: MediaCategory[] = [
   "Compañeros",
   "Profesores",
   "Actividades",
+  "Campus",
 ];
 
 export function normalizeYearAndCategory(
@@ -110,6 +111,15 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
         ...existingAlbums[foundIdx],
         cover_url: "/images/galeria-2026-camara.jpg",
       };
+    } else if (demoAlbum.year === 1996) {
+      existingAlbums[foundIdx] = {
+        ...existingAlbums[foundIdx],
+        title: demoAlbum.title,
+        subtitle: demoAlbum.subtitle,
+        description: demoAlbum.description,
+        cover_url: demoAlbum.cover_url,
+        photo_count: demoAlbum.photo_count,
+      };
     }
   }
 
@@ -119,19 +129,31 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
     ? raw.media
     : structuredClone(DEMO_MEDIA_ASSETS);
 
-  const cleanedMedia: MediaAsset[] = rawMedia
-    .filter((m) => m.id !== "media-2026-1" && m.id !== "media-2026-2")
+  // Curated 1996 photos live in the repository. Drop the original
+  // faceless placeholders (media-96-*) and always re-apply the catalog,
+  // while keeping photos uploaded later from the admin panel.
+  const extras: MediaAsset[] = rawMedia
+    .filter(
+      (m) =>
+        m.id !== "media-2026-1" &&
+        m.id !== "media-2026-2" &&
+        !m.id.startsWith("media-96-") &&
+        !m.id.startsWith("foto-1996-")
+    )
     .map((m) => {
-      const isDemo96 = m.id.startsWith("media-96-");
       const norm = normalizeYearAndCategory(m.year, m.category);
       return {
         ...m,
         year: norm.year,
         category: norm.category,
-        is_demo_art: isDemo96 ? true : Boolean(m.is_demo_art),
-        sort_order: isDemo96 && m.sort_order < 10 ? m.sort_order + 10 : m.sort_order,
+        is_demo_art: Boolean(m.is_demo_art),
       };
     });
+
+  const cleanedMedia: MediaAsset[] = [
+    ...structuredClone(DEMO_MEDIA_ASSETS),
+    ...extras,
+  ];
 
   // Update video posters and labels if they still have old pixelated posters
   const rawVideos = Array.isArray(raw.videos)
@@ -309,14 +331,77 @@ async function getStore(): Promise<RepositoryStore> {
   return globalForRepo.__cambridge96StaticStore;
 }
 
-async function persistStore(store: RepositoryStore): Promise<void> {
-  globalForRepo.__cambridge96StaticStore = store;
-  globalForRepo.__cambridge96DiskMtimeMs = writeDiskStore(store);
+const LOCAL_UPLOADS_DIR = path.join(process.cwd(), ".data", "uploads");
+
+function saveDataUrlToLocalUploads(
+  filename: string,
+  dataUrl: string
+): string | null {
+  try {
+    const [meta, base64Data] = dataUrl.split(",");
+    if (!base64Data) return null;
+    const ext = meta.includes("png")
+      ? "png"
+      : meta.includes("jpeg") || meta.includes("jpg")
+        ? "jpg"
+        : "webp";
+    const safeBase = filename.replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 80);
+    const storedName = safeBase.includes(".") ? safeBase : `${safeBase}.${ext}`;
+    if (!fs.existsSync(LOCAL_UPLOADS_DIR)) {
+      fs.mkdirSync(LOCAL_UPLOADS_DIR, { recursive: true });
+    }
+    const fullPath = path.join(LOCAL_UPLOADS_DIR, storedName);
+    fs.writeFileSync(fullPath, Buffer.from(base64Data, "base64"));
+    if (!fs.existsSync(fullPath) || fs.statSync(fullPath).size === 0) return null;
+    return `/api/uploads/${storedName}`;
+  } catch {
+    return null;
+  }
+}
+
+async function persistImageUrl(filename: string, url: string): Promise<string> {
+  if (!url.startsWith("data:")) return url;
 
   if (isVercelBlobConfigured()) {
-    await saveJsonStateToVercelBlob(store);
-    globalForRepo.__cambridge96LastBlobCheckMs = Date.now();
+    const uploaded = await uploadDataUrlToVercelBlob(filename, url);
+    if (
+      uploaded.storageMode === "vercel-blob" &&
+      uploaded.url &&
+      !uploaded.url.startsWith("data:")
+    ) {
+      return uploaded.url;
+    }
+    throw new Error(
+      "No se pudo guardar la fotografía en el almacenamiento permanente."
+    );
   }
+
+  const localUrl = saveDataUrlToLocalUploads(filename, url);
+  if (!localUrl) {
+    throw new Error(
+      "La foto no quedó guardada. En el sitio publicado hace falta la variable BLOB_READ_WRITE_TOKEN de Vercel; sin ella el servidor no conserva las subidas del panel."
+    );
+  }
+  return localUrl;
+}
+
+async function persistStore(store: RepositoryStore): Promise<void> {
+  if (isVercelBlobConfigured()) {
+    const saved = await saveJsonStateToVercelBlob(store);
+    if (!saved) {
+      throw new Error(
+        "No se pudo guardar el cambio en el almacenamiento permanente. El mensaje o la foto no quedaron publicados."
+      );
+    }
+    globalForRepo.__cambridge96LastBlobCheckMs = Date.now();
+  } else if (process.env.VERCEL) {
+    throw new Error(
+      "En producción falta BLOB_READ_WRITE_TOKEN. Sin esa variable los mensajes y las fotos del panel no se conservan."
+    );
+  }
+
+  globalForRepo.__cambridge96StaticStore = store;
+  globalForRepo.__cambridge96DiskMtimeMs = writeDiskStore(store);
 }
 
 export const contentRepository = {
@@ -384,7 +469,7 @@ export const contentRepository = {
         album.cover_url ||
         (album.year === 2026
           ? "/images/galeria-2026-camara.jpg"
-          : "/images/campus-archways-1996.svg"),
+          : "/images/galeria-1996/18-fachada-colegio-1995.jpg"),
       sort_order: album.sort_order ?? store.albums.length + 1,
       published: album.published ?? true,
       visibility_mode: album.visibility_mode || "ALL",
@@ -435,11 +520,11 @@ export const contentRepository = {
       .replace(/[^a-z0-9]+/g, "-")
       .slice(0, 40);
 
-    const previewUpload = await uploadDataUrlToVercelBlob(
+    const previewUrl = await persistImageUrl(
       `cambridge-1996/${norm.year}/preview-${slugBase}-${timestamp}.webp`,
       asset.preview_url
     );
-    const thumbUpload = await uploadDataUrlToVercelBlob(
+    const thumbUrl = await persistImageUrl(
       `cambridge-1996/${norm.year}/thumb-${slugBase}-${timestamp}.webp`,
       asset.thumb_url || asset.preview_url
     );
@@ -463,8 +548,8 @@ export const contentRepository = {
         asset.caption?.trim() ||
         `Recuerdo fotográfico · ${norm.category} (${norm.year})`,
       decade_tag: `${norm.year} · ${norm.category}`,
-      preview_url: previewUpload.url,
-      thumb_url: thumbUpload.url,
+      preview_url: previewUrl,
+      thumb_url: thumbUrl,
       is_demo_art: false,
       published: asset.published ?? true,
       sort_order: 0,
@@ -640,18 +725,16 @@ export const contentRepository = {
     let thumbUrl = payload.media_thumb_url;
 
     if (previewUrl && previewUrl.startsWith("data:")) {
-      const up = await uploadDataUrlToVercelBlob(
+      previewUrl = await persistImageUrl(
         `cambridge-1996/staging/preview-${timestamp}.webp`,
         previewUrl
       );
-      previewUrl = up.url;
     }
     if (thumbUrl && thumbUrl.startsWith("data:")) {
-      const up = await uploadDataUrlToVercelBlob(
+      thumbUrl = await persistImageUrl(
         `cambridge-1996/staging/thumb-${timestamp}.webp`,
         thumbUrl
       );
-      thumbUrl = up.url;
     }
 
     const norm =

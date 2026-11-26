@@ -51,9 +51,13 @@ export function ShareMemoryForm() {
       }
     } else {
       if (
-        !["Compañeros", "Anuario", "Profesores", "Actividades"].includes(
-          categorySuggestion
-        )
+        ![
+          "Compañeros",
+          "Anuario",
+          "Profesores",
+          "Actividades",
+          "Campus",
+        ].includes(categorySuggestion)
       ) {
         setCategorySuggestion("Compañeros");
       }
@@ -65,7 +69,13 @@ export function ShareMemoryForm() {
     if (["Reencuentro 2026", "Reunión 2024", "Reunión 2016"].includes(cat)) {
       setYearSuggestion(2026);
     } else if (
-      ["Compañeros", "Anuario", "Profesores", "Actividades"].includes(cat)
+      [
+        "Compañeros",
+        "Anuario",
+        "Profesores",
+        "Actividades",
+        "Campus",
+      ].includes(cat)
     ) {
       setYearSuggestion(1996);
     }
@@ -321,6 +331,7 @@ export function ShareMemoryForm() {
               <option value="Anuario">Anuario (1996)</option>
               <option value="Profesores">Profesores (1996)</option>
               <option value="Actividades">Actividades (1996)</option>
+              <option value="Campus">Campus (1996)</option>
             </optgroup>
             <optgroup label="Muro de Mensajes">
               <option value="Recuerdos">Solo Recuerdo Escrito</option>

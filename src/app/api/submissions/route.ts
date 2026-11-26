@@ -66,9 +66,14 @@ export async function POST(request: Request) {
       },
       { status: 201 }
     );
-  } catch {
+  } catch (err) {
     return NextResponse.json(
-      { error: "No fue posible procesar el envío en este momento." },
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : "No fue posible procesar el envío en este momento.",
+      },
       { status: 500 }
     );
   }

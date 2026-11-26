@@ -5,6 +5,7 @@ import {
   Playfair_Display,
   Plus_Jakarta_Sans,
 } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -75,6 +76,7 @@ export default function RootLayout({
           Saltar al contenido principal
         </a>
         {children}
+        <Analytics />
       </body>
     </html>
   );
