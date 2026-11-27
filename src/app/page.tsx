@@ -157,6 +157,17 @@ export default async function HomePage() {
     videos.find((v) => v.slug === "historia") || videos[0];
   const videoReencuentro =
     videos.find((v) => v.slug === "reencuentro") || videos[1];
+  const producciones = [videoHistoria, videoReencuentro].filter(
+    (video): video is NonNullable<typeof video> => Boolean(video)
+  );
+  const videosDisponibles = producciones.filter((video) => video.is_available).length;
+  const videosPendientes = producciones.length - videosDisponibles;
+  const videosBadge =
+    videosDisponibles === 0
+      ? `Próximamente · ${producciones.length} Producciones`
+      : videosPendientes === 0
+        ? `${videosDisponibles} disponibles`
+        : `${videosDisponibles} disponible · ${videosPendientes} próximamente`;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F2E9]">
@@ -380,7 +391,7 @@ export default async function HomePage() {
               {/* Left: Video Player / Editorial Frame */}
               <div className="lg:col-span-7">
                 {videoHistoria && (
-                  <VideoPlayerCard video={videoHistoria} compact />
+                  <VideoPlayerCard video={videoHistoria} compact autoplay />
                 )}
               </div>
 
@@ -768,7 +779,7 @@ export default async function HomePage() {
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#A52728]/10 px-3 py-1 text-xs font-bold text-[#A52728]">
                     <Sparkles className="h-3.5 w-3.5 text-[#A52728]" />
-                    Próximamente · 2 Producciones
+                    {videosBadge}
                   </span>
                 </div>
 
@@ -788,11 +799,17 @@ export default async function HomePage() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/30" />
 
-                      {/* Top Modern "PRÓXIMAMENTE" Ribbon */}
-                      <div className="absolute top-0 inset-x-0 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#A52728] via-[#8B1E1F] to-[#142B53] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white shadow">
-                        <Sparkles className="h-3 w-3 text-[#D9B875]" />
-                        <span>Próximamente</span>
-                      </div>
+                      {videoHistoria?.is_available ? (
+                        <div className="absolute top-0 inset-x-0 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#142B53] via-[#0E1E38] to-[#142B53] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#D9B875] shadow">
+                          <Play className="h-3 w-3 fill-current" />
+                          <span>Disponible</span>
+                        </div>
+                      ) : (
+                        <div className="absolute top-0 inset-x-0 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#A52728] via-[#8B1E1F] to-[#142B53] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white shadow">
+                          <Sparkles className="h-3 w-3 text-[#D9B875]" />
+                          <span>Próximamente</span>
+                        </div>
+                      )}
 
                       {/* Crisp Vector Play Icon */}
                       <div className="absolute inset-0 flex items-center justify-center pt-3">

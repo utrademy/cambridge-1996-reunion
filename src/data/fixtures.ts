@@ -147,6 +147,10 @@ export const DEMO_ALBUMS: Album[] = [
 
 export const DEMO_MEDIA_ASSETS: MediaAsset[] = GALERIA_1996_FOTOS;
 
+/** Bunny Stream embed for the commemorative film. Swap this URL when a new cut is ready. */
+export const COMMEMORATIVE_BUNNY_EMBED =
+  "https://player.mediadelivery.net/embed/807632/80be9628-fa6d-4484-a0e9-20b0fb122d7d?autoplay=true&loop=false&muted=true&preload=true&responsive=true";
+
 export const DEMO_VIDEOS: VideoItem[] = [
   {
     id: "video-historia",
@@ -155,14 +159,14 @@ export const DEMO_VIDEOS: VideoItem[] = [
     subtitle: "Nuestra historia 1996 – 2026",
     description:
       "Revive con nosotros la historia de la promoción 1996 y todo lo que nos une 30 años después. El documental recopila fotografías de archivo, anécdotas de salón y el camino recorrido por nuestra generación.",
-    provider: "youtube",
-    embed_url: null,
+    provider: "external",
+    embed_url: COMMEMORATIVE_BUNNY_EMBED,
     poster_url: "/images/video-thumb-historia.png",
-    duration_label: "Próximamente",
-    is_available: false,
+    duration_label: "En línea",
+    is_available: true,
     published: true,
     sort_order: 1,
-    updated_at: "2026-11-01T12:00:00.000Z",
+    updated_at: "2026-11-27T19:00:00.000Z",
   },
   {
     id: "video-reencuentro",

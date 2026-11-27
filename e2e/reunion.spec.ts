@@ -81,6 +81,16 @@ describe("Promoción 1996 — New Cambridge School (30 Years Reunion) Suite", ()
       "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
     );
 
+    const bunny = validateExternalVideoUrl(
+      '<iframe src="https://player.mediadelivery.net/embed/807632/80be9628-fa6d-4484-a0e9-20b0fb122d7d?autoplay=true&amp;loop=false&amp;muted=true&amp;preload=true&amp;responsive=true"></iframe>'
+    );
+    assert.equal(bunny.valid, true);
+    assert.equal(bunny.provider, "external");
+    assert.equal(
+      bunny.embedUrl,
+      "https://player.mediadelivery.net/embed/807632/80be9628-fa6d-4484-a0e9-20b0fb122d7d?autoplay=true&loop=false&muted=true&preload=true&responsive=true"
+    );
+
     const invalidHost = validateExternalVideoUrl(
       "https://evil.example.com/video.mp4"
     );

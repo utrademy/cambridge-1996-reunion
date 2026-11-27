@@ -1901,7 +1901,7 @@ function VideoAdminEditor({
           /videos/{video.slug}
         </span>
         <span className="text-xs font-semibold text-[#142B53]">
-          Proveedores HTTPS (YouTube / Vimeo)
+          YouTube, Vimeo o Bunny Stream
         </span>
       </div>
 
@@ -1945,13 +1945,13 @@ function VideoAdminEditor({
 
       <div>
         <label className="block text-xs font-bold text-[#142B53]">
-          URL de YouTube o Vimeo (dejar vacío mientras esté «Próximamente»)
+          URL o embed (YouTube, Vimeo o Bunny). Vacío = «Próximamente»
         </label>
         <input
-          type="url"
+          type="text"
           value={embedUrl}
           onChange={(e) => setEmbedUrl(e.target.value)}
-          placeholder="https://www.youtube.com/watch?v=..."
+          placeholder="https://player.mediadelivery.net/embed/..."
           className="mt-1 w-full rounded-lg border border-[#142B53]/25 bg-white px-3 py-2 text-sm"
         />
       </div>

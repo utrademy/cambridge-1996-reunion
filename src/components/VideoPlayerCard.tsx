@@ -6,15 +6,53 @@ import Link from "next/link";
 import { Film, Maximize2, Play, Sparkles, Volume2, X } from "lucide-react";
 import type { VideoItem } from "@/types/cms";
 
+function buildVideoEmbedSrc(
+  embedUrl: string,
+  options?: { autoplay?: boolean }
+): string {
+  try {
+    const url = new URL(embedUrl);
+    const host = url.hostname.toLowerCase();
+    const shouldAutoplay = Boolean(options?.autoplay);
+
+    if (host === "player.mediadelivery.net") {
+      url.searchParams.set("autoplay", shouldAutoplay ? "true" : "false");
+      url.searchParams.set("muted", shouldAutoplay ? "true" : "false");
+      if (!url.searchParams.has("loop")) url.searchParams.set("loop", "false");
+      if (!url.searchParams.has("preload")) url.searchParams.set("preload", "true");
+      if (!url.searchParams.has("responsive")) {
+        url.searchParams.set("responsive", "true");
+      }
+      return url.toString();
+    }
+
+    if (shouldAutoplay) url.searchParams.set("autoplay", "1");
+    else url.searchParams.delete("autoplay");
+    if (host.includes("youtube") && !url.searchParams.has("rel")) {
+      url.searchParams.set("rel", "0");
+    }
+    return url.toString();
+  } catch {
+    return embedUrl;
+  }
+}
+
 export function VideoPlayerCard({
   video,
   compact = false,
+  autoplay = false,
 }: {
   video: VideoItem;
   compact?: boolean;
+  /** Muted autoplay for the primary commemorative player. Grids stay paused. */
+  autoplay?: boolean;
 }) {
   const [activated, setActivated] = useState(false);
   const canPlay = Boolean(video.is_available && video.embed_url);
+  const embedSrc =
+    canPlay && video.embed_url
+      ? buildVideoEmbedSrc(video.embed_url, { autoplay })
+      : null;
 
   const posterSrc =
     video.slug === "reencuentro"
@@ -24,13 +62,15 @@ export function VideoPlayerCard({
   return (
     <div className="group overflow-hidden rounded-xl border-[3px] border-[#FCFBF7] bg-[#142B53] shadow-[0_18px_38px_-12px_rgba(13,30,58,0.45)] transition-all duration-300 hover:shadow-[0_24px_48px_-12px_rgba(13,30,58,0.6)]">
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0E1F3D]">
-        {canPlay && activated && video.embed_url ? (
+        {embedSrc ? (
           <iframe
-            src={`${video.embed_url}?autoplay=1&rel=0`}
+            src={embedSrc}
             title={video.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            loading={autoplay ? "eager" : "lazy"}
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
-            className="h-full w-full border-0"
+            className="absolute inset-0 h-full w-full border-0"
           />
         ) : activated && !canPlay ? (
           <div className="relative flex h-full w-full flex-col items-center justify-center bg-[#0D1E3A]/95 p-6 text-center text-[#F6F2E9]">

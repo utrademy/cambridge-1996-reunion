@@ -264,6 +264,7 @@ export async function POST(request: Request) {
         title: payload.title,
         subtitle: payload.subtitle,
         description: payload.description,
+        provider: urlCheck.provider,
         embed_url: urlCheck.embedUrl,
         duration_label: payload.duration_label,
         is_available: Boolean(urlCheck.embedUrl && payload.is_available),

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { VideoProvider } from "@/types/cms";
 
 const ALLOWED_VIDEO_HOSTS = [
   "www.youtube.com",
@@ -6,22 +7,40 @@ const ALLOWED_VIDEO_HOSTS = [
   "www.youtube-nocookie.com",
   "player.vimeo.com",
   "vimeo.com",
+  "player.mediadelivery.net",
 ];
+
+function providerForHost(hostname: string): VideoProvider {
+  const host = hostname.toLowerCase();
+  if (host.includes("youtube")) return "youtube";
+  if (host.includes("vimeo")) return "vimeo";
+  return "external";
+}
+
+/** Accept a bare embed URL or a pasted Bunny/YouTube iframe snippet. */
+export function extractVideoEmbedInput(raw: string): string {
+  const trimmed = raw.trim();
+  const src = trimmed.match(/src\s*=\s*["']([^"']+)["']/i);
+  if (src?.[1]) return src[1].replace(/&amp;/g, "&");
+  return trimmed;
+}
 
 export function validateExternalVideoUrl(rawUrl: string | null | undefined): {
   valid: boolean;
   embedUrl: string | null;
+  provider: VideoProvider;
   error?: string;
 } {
   if (!rawUrl || !rawUrl.trim()) {
-    return { valid: true, embedUrl: null };
+    return { valid: true, embedUrl: null, provider: "external" };
   }
   try {
-    const parsed = new URL(rawUrl.trim());
+    const parsed = new URL(extractVideoEmbedInput(rawUrl));
     if (parsed.protocol !== "https:") {
       return {
         valid: false,
         embedUrl: null,
+        provider: "external",
         error: "La URL del video debe usar HTTPS.",
       };
     }
@@ -29,10 +48,13 @@ export function validateExternalVideoUrl(rawUrl: string | null | undefined): {
       return {
         valid: false,
         embedUrl: null,
+        provider: "external",
         error:
-          "Solo se permiten URLs verificadas de YouTube o Vimeo sin almacenar videos pesados en Vercel.",
+          "Solo se permiten URLs verificadas de YouTube, Vimeo o Bunny Stream, sin almacenar videos pesados en Vercel.",
       };
     }
+
+    const provider = providerForHost(parsed.hostname);
 
     if (
       parsed.hostname.includes("youtube.com") &&
@@ -42,16 +64,18 @@ export function validateExternalVideoUrl(rawUrl: string | null | undefined): {
       if (videoId && /^[a-zA-Z0-9_-]{6,15}$/.test(videoId)) {
         return {
           valid: true,
+          provider: "youtube",
           embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}`,
         };
       }
     }
 
-    return { valid: true, embedUrl: parsed.toString() };
+    return { valid: true, provider, embedUrl: parsed.toString() };
   } catch {
     return {
       valid: false,
       embedUrl: null,
+      provider: "external",
       error: "Formato de URL de video no válido.",
     };
   }
