@@ -16,12 +16,9 @@ function buildVideoEmbedSrc(
     const shouldAutoplay = Boolean(options?.autoplay);
 
     if (host === "player.mediadelivery.net") {
-      url.searchParams.set("autoplay", shouldAutoplay ? "true" : "false");
-      url.searchParams.set("muted", shouldAutoplay ? "true" : "false");
-      if (!url.searchParams.has("loop")) url.searchParams.set("loop", "false");
-      if (!url.searchParams.has("preload")) url.searchParams.set("preload", "true");
-      if (!url.searchParams.has("responsive")) {
-        url.searchParams.set("responsive", "true");
+      if (shouldAutoplay) {
+        url.searchParams.set("autoplay", "true");
+        url.searchParams.set("muted", "true");
       }
       return url.toString();
     }

@@ -149,7 +149,10 @@ export const DEMO_MEDIA_ASSETS: MediaAsset[] = GALERIA_1996_FOTOS;
 
 /** Bunny Stream embed for the commemorative film. Swap this URL when a new cut is ready. */
 export const COMMEMORATIVE_BUNNY_EMBED =
-  "https://player.mediadelivery.net/embed/807632/80be9628-fa6d-4484-a0e9-20b0fb122d7d?autoplay=true&loop=false&muted=true&preload=true&responsive=true";
+  "https://player.mediadelivery.net/embed/807632/21fd2226-ae76-4851-b12c-32b4a0793965?autoplay=false&loop=false&muted=true&preload=false&responsive=true";
+
+/** Previous official cut. Replaced on read so a saved CMS copy does not keep yesterday's video. */
+export const PREVIOUS_COMMEMORATIVE_VIDEO_ID = "80be9628-fa6d-4484-a0e9-20b0fb122d7d";
 
 export const DEMO_VIDEOS: VideoItem[] = [
   {
@@ -166,7 +169,7 @@ export const DEMO_VIDEOS: VideoItem[] = [
     is_available: true,
     published: true,
     sort_order: 1,
-    updated_at: "2026-11-27T19:00:00.000Z",
+    updated_at: "2026-11-28T16:00:00.000Z",
   },
   {
     id: "video-reencuentro",

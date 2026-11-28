@@ -391,7 +391,7 @@ export default async function HomePage() {
               {/* Left: Video Player / Editorial Frame */}
               <div className="lg:col-span-7">
                 {videoHistoria && (
-                  <VideoPlayerCard video={videoHistoria} compact autoplay />
+                  <VideoPlayerCard video={videoHistoria} compact />
                 )}
               </div>
 

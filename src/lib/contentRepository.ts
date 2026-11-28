@@ -12,6 +12,7 @@ import {
   DEMO_SUBMISSIONS,
   COMMEMORATIVE_BUNNY_EMBED,
   DEMO_VIDEOS,
+  PREVIOUS_COMMEMORATIVE_VIDEO_ID,
 } from "@/data/fixtures";
 import type {
   AdminMember,
@@ -163,7 +164,9 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
   const cleanedVideos: VideoItem[] = rawVideos.map((v) => {
     if (v.slug === "historia") {
       const savedEmbed = v.embed_url?.trim() || "";
-      const useOfficialCut = savedEmbed.length === 0;
+      const useOfficialCut =
+        savedEmbed.length === 0 ||
+        savedEmbed.includes(PREVIOUS_COMMEMORATIVE_VIDEO_ID);
       return {
         ...v,
         provider: useOfficialCut ? "external" : v.provider,

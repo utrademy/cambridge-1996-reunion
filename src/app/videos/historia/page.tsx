@@ -62,7 +62,7 @@ export default async function VideoHistoriaPage() {
           {/* Primary Featured Video */}
           {historia && (
             <div className="mb-12">
-              <VideoPlayerCard video={historia} autoplay />
+              <VideoPlayerCard video={historia} />
             </div>
           )}
 
