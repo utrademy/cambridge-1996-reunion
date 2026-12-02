@@ -56,6 +56,7 @@ export function ShareMemoryForm() {
           "Anuario",
           "Profesores",
           "Actividades",
+          "Salidas",
           "Campus",
         ].includes(categorySuggestion)
       ) {
@@ -74,6 +75,7 @@ export function ShareMemoryForm() {
         "Anuario",
         "Profesores",
         "Actividades",
+        "Salidas",
         "Campus",
       ].includes(cat)
     ) {
@@ -327,6 +329,7 @@ export function ShareMemoryForm() {
               <option value="Reunión 2016">Reunión 2016</option>
             </optgroup>
             <optgroup label="Archivo Histórico 1996 (Galería 1996)">
+              <option value="Salidas">Salidas con compañeros (1996)</option>
               <option value="Compañeros">Compañeros (1996)</option>
               <option value="Anuario">Anuario (1996)</option>
               <option value="Profesores">Profesores (1996)</option>

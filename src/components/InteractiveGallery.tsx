@@ -11,10 +11,15 @@ const CATEGORIES_1996: Array<"Todas" | MediaCategory> = [
   "Todas",
   "Anuario",
   "Compañeros",
+  "Salidas",
   "Profesores",
   "Actividades",
   "Campus",
 ];
+
+const CATEGORY_LABEL: Partial<Record<MediaCategory | "Todas", string>> = {
+  Salidas: "Salidas con compañeros",
+};
 
 const CATEGORIES_2026: Array<"Todas" | MediaCategory> = [
   "Todas",
@@ -120,7 +125,7 @@ export function InteractiveGallery({
                   : "border border-[#142B53]/20 bg-[#FCFBF7] text-[#142B53] hover:border-[#142B53]/45 hover:bg-white"
               }`}
             >
-              <span>{cat}</span>
+              <span>{CATEGORY_LABEL[cat] ?? cat}</span>
               {count > 0 && (
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${

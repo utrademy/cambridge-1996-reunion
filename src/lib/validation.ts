@@ -108,6 +108,7 @@ export const submissionSchema = z.object({
     "Compañeros",
     "Profesores",
     "Actividades",
+    "Salidas",
     "Reencuentro",
     "Reencuentro 2026",
     "Reunión 2016",

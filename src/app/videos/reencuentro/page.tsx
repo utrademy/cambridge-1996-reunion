@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { VideoPlayerCard } from "@/components/VideoPlayerCard";
 import { contentRepository } from "@/lib/contentRepository";
+import { presentVideo } from "@/lib/videoRelease";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +62,7 @@ export default async function VideoReencuentroPage() {
 
           {reencuentro && (
             <div className="mb-12">
-              <VideoPlayerCard video={reencuentro} />
+              <VideoPlayerCard video={presentVideo(reencuentro)} />
             </div>
           )}
 
@@ -71,7 +72,7 @@ export default async function VideoReencuentroPage() {
                 También disponible en Videos:
               </h2>
               <div className="max-w-2xl">
-                <VideoPlayerCard video={historia} />
+                <VideoPlayerCard video={presentVideo(historia)} />
               </div>
             </div>
           )}

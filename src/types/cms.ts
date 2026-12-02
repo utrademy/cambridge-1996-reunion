@@ -5,6 +5,7 @@ export type MediaCategory =
   | "Compañeros"
   | "Profesores"
   | "Actividades"
+  | "Salidas"
   | "Reencuentro"
   | "Reencuentro 2026"
   | "Reunión 2016"
@@ -68,6 +69,9 @@ export interface MediaAsset {
   allow_download: boolean;
   is_demo_art: boolean;
   published: boolean;
+  /** Elegida en el panel para salir en los polaroids del inicio. */
+  featured_home?: boolean;
+  featured_at?: string;
   sort_order: number;
   rotation_deg: number;
   created_at: string;

@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { VideoPlayerCard } from "@/components/VideoPlayerCard";
 import { contentRepository } from "@/lib/contentRepository";
+import { presentVideo } from "@/lib/videoRelease";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +63,7 @@ export default async function VideoHistoriaPage() {
           {/* Primary Featured Video */}
           {historia && (
             <div className="mb-12">
-              <VideoPlayerCard video={historia} />
+              <VideoPlayerCard video={presentVideo(historia)} />
             </div>
           )}
 
@@ -72,8 +73,8 @@ export default async function VideoHistoriaPage() {
               Catálogo Audiovisual de la Promoción 1996
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {historia && <VideoPlayerCard video={historia} />}
-              {reencuentro && <VideoPlayerCard video={reencuentro} />}
+              {historia && <VideoPlayerCard video={presentVideo(historia)} />}
+              {reencuentro && <VideoPlayerCard video={presentVideo(reencuentro)} />}
             </div>
           </div>
         </div>

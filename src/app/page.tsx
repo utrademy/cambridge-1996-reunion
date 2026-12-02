@@ -7,6 +7,7 @@ import {
   Calendar,
   Clock,
   ExternalLink,
+  Film,
   MapPin,
   Music,
   PartyPopper,
@@ -21,6 +22,7 @@ import { HomePolaroidCluster } from "@/components/HomePolaroidCluster";
 import { Navbar } from "@/components/Navbar";
 import { VideoPlayerCard } from "@/components/VideoPlayerCard";
 import { contentRepository } from "@/lib/contentRepository";
+import { presentVideo, videoGate } from "@/lib/videoRelease";
 
 export const dynamic = "force-dynamic";
 
@@ -146,28 +148,23 @@ export default async function HomePage() {
       contentRepository.getAgenda(),
     ]);
 
-  // Prioritize newly uploaded/approved real photos (both 1996 and 2026) for the Home Page showcase
+  const pinnedHome = [...media1996, ...media2026]
+    .filter((m) => m.featured_home && !m.is_demo_art)
+    .sort((a, b) => (b.featured_at || "").localeCompare(a.featured_at || ""));
   const featuredHomeMedia = [
-    ...media1996.filter((m) => !m.is_demo_art),
-    ...media2026.filter((m) => !m.is_demo_art),
+    ...pinnedHome,
+    ...media1996.filter((m) => !m.featured_home && !m.is_demo_art),
+    ...media2026.filter((m) => !m.featured_home && !m.is_demo_art),
     ...media1996.filter((m) => m.is_demo_art),
   ];
 
   const videoHistoria =
     videos.find((v) => v.slug === "historia") || videos[0];
-  const videoReencuentro =
-    videos.find((v) => v.slug === "reencuentro") || videos[1];
-  const producciones = [videoHistoria, videoReencuentro].filter(
-    (video): video is NonNullable<typeof video> => Boolean(video)
-  );
-  const videosDisponibles = producciones.filter((video) => video.is_available).length;
-  const videosPendientes = producciones.length - videosDisponibles;
+  const historiaGate = videoHistoria ? videoGate(videoHistoria) : null;
   const videosBadge =
-    videosDisponibles === 0
-      ? `Próximamente · ${producciones.length} Producciones`
-      : videosPendientes === 0
-        ? `${videosDisponibles} disponibles`
-        : `${videosDisponibles} disponible · ${videosPendientes} próximamente`;
+    historiaGate?.kind === "playable"
+      ? "Conmemorativo en línea"
+      : "Estreno el 19 de diciembre";
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F2E9]">
@@ -391,7 +388,7 @@ export default async function HomePage() {
               {/* Left: Video Player / Editorial Frame */}
               <div className="lg:col-span-7">
                 {videoHistoria && (
-                  <VideoPlayerCard video={videoHistoria} compact />
+                  <VideoPlayerCard video={presentVideo(videoHistoria)} compact />
                 )}
               </div>
 
@@ -412,7 +409,7 @@ export default async function HomePage() {
                     href="/videos/historia"
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#A52728] px-6 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-[#8B1E1F] hover:-translate-y-0.5"
                   >
-                    <span>Ver video completo</span>
+                    <span>Ver el estreno</span>
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
@@ -799,29 +796,32 @@ export default async function HomePage() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/30" />
 
-                      {videoHistoria?.is_available ? (
+                      {historiaGate?.kind === "playable" ? (
                         <div className="absolute top-0 inset-x-0 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#142B53] via-[#0E1E38] to-[#142B53] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#D9B875] shadow">
                           <Play className="h-3 w-3 fill-current" />
                           <span>Disponible</span>
                         </div>
                       ) : (
-                        <div className="absolute top-0 inset-x-0 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#A52728] via-[#8B1E1F] to-[#142B53] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white shadow">
-                          <Sparkles className="h-3 w-3 text-[#D9B875]" />
-                          <span>Próximamente</span>
+                        <div className="absolute top-0 inset-x-0 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#142B53] via-[#A52728] to-[#142B53] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white shadow">
+                          <Clock className="h-3 w-3 text-[#D9B875]" />
+                          <span>19 de diciembre</span>
                         </div>
                       )}
 
-                      {/* Crisp Vector Play Icon */}
                       <div className="absolute inset-0 flex items-center justify-center pt-3">
                         <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-black/55 text-white shadow-md backdrop-blur-xs transition-transform duration-300 group-hover:scale-110 group-hover:bg-[#A52728]">
-                          <Play className="h-4 w-4 fill-current ml-0.5" />
+                          {historiaGate?.kind === "playable" ? (
+                            <Play className="h-4 w-4 fill-current ml-0.5" />
+                          ) : (
+                            <Clock className="h-4 w-4" />
+                          )}
                         </span>
                       </div>
 
                       <span className="absolute bottom-1.5 right-1.5 rounded bg-[#0E1E38]/90 border border-[#D9B875]/40 px-2 py-0.5 text-[10px] font-bold text-[#D9B875]">
-                        {videoHistoria?.is_available
-                          ? videoHistoria.duration_label
-                          : "En preparación"}
+                        {historiaGate?.kind === "playable"
+                          ? videoHistoria?.duration_label
+                          : "Cuenta regresiva"}
                       </span>
                     </div>
                     <p className="mt-2 font-serif text-sm font-bold text-[#0E1E38] group-hover:text-[#A52728]">
@@ -847,23 +847,19 @@ export default async function HomePage() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/30" />
 
-                      {/* Top Modern "PRÓXIMAMENTE" Ribbon */}
-                      <div className="absolute top-0 inset-x-0 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#A52728] via-[#8B1E1F] to-[#142B53] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white shadow">
-                        <Sparkles className="h-3 w-3 text-[#D9B875]" />
-                        <span>Próximamente</span>
+                      <div className="absolute top-0 inset-x-0 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#A52728] via-[#8B1E1F] to-[#142B53] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white shadow">
+                        <Film className="h-3 w-3 text-[#D9B875]" />
+                        <span>Después del evento</span>
                       </div>
 
-                      {/* Crisp Vector Play Icon */}
                       <div className="absolute inset-0 flex items-center justify-center pt-3">
                         <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-black/55 text-white shadow-md backdrop-blur-xs transition-transform duration-300 group-hover:scale-110 group-hover:bg-[#A52728]">
-                          <Play className="h-4 w-4 fill-current ml-0.5" />
+                          <Film className="h-4 w-4" />
                         </span>
                       </div>
 
                       <span className="absolute bottom-1.5 right-1.5 rounded bg-[#0E1E38]/90 border border-[#D9B875]/40 px-2 py-0.5 text-[10px] font-bold text-[#D9B875]">
-                        {videoReencuentro?.is_available
-                          ? videoReencuentro.duration_label
-                          : "19 Dic. 2026"}
+                        Tras el 19 Dic.
                       </span>
                     </div>
                     <p className="mt-2 font-serif text-sm font-bold text-[#0E1E38] group-hover:text-[#A52728]">

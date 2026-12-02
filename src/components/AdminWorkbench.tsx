@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -25,6 +25,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  Star,
   Trash2,
   Upload,
   X,
@@ -69,7 +70,7 @@ interface AdminDataBundle {
 }
 
 const CATEGORIES_BY_YEAR: Record<1996 | 2026, MediaCategory[]> = {
-  1996: ["Anuario", "Compañeros", "Profesores", "Actividades", "Campus"],
+  1996: ["Anuario", "Compañeros", "Salidas", "Profesores", "Actividades", "Campus"],
   2026: ["Reencuentro 2026", "Reunión 2024", "Reunión 2016"],
 };
 
@@ -95,6 +96,11 @@ const ALL_MEDIA_CATEGORIES: Array<{
   },
   { year: 1996, category: "Anuario", label: "Galería 1996 · Anuario" },
   { year: 1996, category: "Compañeros", label: "Galería 1996 · Compañeros" },
+  {
+    year: 1996,
+    category: "Salidas",
+    label: "Galería 1996 · Salidas con compañeros",
+  },
   { year: 1996, category: "Profesores", label: "Galería 1996 · Profesores" },
   { year: 1996, category: "Actividades", label: "Galería 1996 · Actividades" },
   { year: 1996, category: "Campus", label: "Galería 1996 · Campus" },
@@ -158,6 +164,8 @@ export function AdminWorkbench({
     message: string;
     variant: "success" | "error";
   } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
 
   // Image preview modal for Admin inspection
   const [previewModal, setPreviewModal] = useState<{
@@ -282,6 +290,9 @@ export function AdminWorkbench({
     payload: unknown,
     successMsg: string
   ) => {
+    if (savingRef.current) return false;
+    savingRef.current = true;
+    setSaving(true);
     try {
       const res = await fetch("/api/admin", {
         method: "POST",
@@ -305,6 +316,9 @@ export function AdminWorkbench({
         "error"
       );
       return false;
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   };
 
@@ -486,6 +500,7 @@ export function AdminWorkbench({
     if (mediaFilter === "YEAR_2026") return item.year === 2026;
     if (mediaFilter === "REAL_ONLY") return !item.is_demo_art;
     if (mediaFilter === "DEMO_ONLY") return Boolean(item.is_demo_art);
+    if (mediaFilter === "PORTADA") return Boolean(item.featured_home);
     return item.category === mediaFilter;
   });
 
@@ -547,6 +562,13 @@ export function AdminWorkbench({
       </div>
 
       {/* Distinct Color-Coded Toast Notification (Red for Error, Green for Success) */}
+      {saving && (
+        <div className="mb-4 flex items-center gap-2 rounded-xl border border-[#142B53]/20 bg-[#142B53] px-4 py-2.5 text-sm font-semibold text-[#F6F2E9]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#D9B875]" />
+          Guardando el cambio en la galería…
+        </div>
+      )}
+
       {toast && (
         <div
           role="alert"
@@ -996,8 +1018,9 @@ export function AdminWorkbench({
                   {allMedia.length})
                 </h3>
                 <p className="text-xs text-[#111827]/75 mt-0.5">
-                  Haz clic en cualquier miniatura para verla en grande. Puedes
-                  cambiar su pestaña/categoría, ocultarla o eliminarla.
+                  Haz clic en la miniatura para verla. Puedes cambiar la
+                  pestaña, ocultarla, eliminarla o marcarla con «Poner en
+                  portada»: las más recientes salen en los polaroids del inicio.
                 </p>
               </div>
 
@@ -1005,6 +1028,7 @@ export function AdminWorkbench({
                 {[
                   { id: "ALL", label: "Todas" },
                   { id: "REAL_ONLY", label: "Subidas / Aprobadas" },
+                  { id: "PORTADA", label: "Portada" },
                   { id: "Reencuentro 2026", label: "Reencuentro 2026" },
                   { id: "Reunión 2024", label: "Reunión 2024" },
                   { id: "Reunión 2016", label: "Reunión 2016" },
@@ -1077,8 +1101,14 @@ export function AdminWorkbench({
                                 : "bg-emerald-100 text-emerald-900"
                             }`}
                           >
-                            {item.is_demo_art ? "Demo 1996" : "Foto Real"}
+                            {item.is_demo_art ? "Archivo 1996" : "Foto Real"}
                           </span>
+                          {item.featured_home && (
+                            <span className="inline-flex items-center gap-1 rounded bg-[#D9B875]/30 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#142B53]">
+                              <Star className="h-3 w-3 fill-[#A52728] text-[#A52728]" />
+                              Portada
+                            </span>
+                          )}
                           <span className="rounded bg-[#142B53]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#142B53]">
                             {item.year} · {item.category}
                           </span>
@@ -1123,6 +1153,40 @@ export function AdminWorkbench({
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
+                          disabled={saving}
+                          onClick={() =>
+                            runMutation(
+                              "update_media",
+                              {
+                                id: item.id,
+                                featured_home: !item.featured_home,
+                                featured_at: item.featured_home
+                                  ? ""
+                                  : new Date().toISOString(),
+                              },
+                              item.featured_home
+                                ? "Fotografía quitada de la portada."
+                                : "Fotografía puesta en la portada del inicio."
+                            )
+                          }
+                          className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold ${
+                            item.featured_home
+                              ? "bg-[#D9B875]/40 text-[#142B53] hover:bg-[#D9B875]/70"
+                              : "border border-[#142B53]/20 bg-white text-[#142B53] hover:bg-[#142B53]/5"
+                          }`}
+                        >
+                          <Star
+                            className={`h-3.5 w-3.5 ${
+                              item.featured_home
+                                ? "fill-[#A52728] text-[#A52728]"
+                                : ""
+                            }`}
+                          />
+                          {item.featured_home ? "En portada" : "Poner en portada"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
                           onClick={() =>
                             runMutation(
                               "toggle_media",
@@ -1151,6 +1215,7 @@ export function AdminWorkbench({
 
                         <button
                           type="button"
+                          disabled={saving}
                           onClick={() =>
                             runMutation(
                               "delete_media",
@@ -1916,7 +1981,7 @@ function VideoAdminEditor({
         />
         {!isAvailable && (
           <div className="absolute top-3 left-3 rounded-md bg-[#A52728] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow">
-            Cinta Activa: PRÓXIMAMENTE
+            Aún no público
           </div>
         )}
       </div>
@@ -1945,7 +2010,7 @@ function VideoAdminEditor({
 
       <div>
         <label className="block text-xs font-bold text-[#142B53]">
-          URL o embed (YouTube, Vimeo o Bunny). Vacío = «Próximamente»
+          URL o embed (YouTube, Vimeo o Bunny). El conmemorativo sigue bloqueado en el sitio hasta el 19 de diciembre; el del reencuentro dice «después del evento» hasta que lo habilites ese día.
         </label>
         <input
           type="text"

@@ -75,13 +75,13 @@ const GALERIA96_TRIO_FALLBACKS: MediaAsset[] = [
     album_id: "album-1996-vida",
     year: 1996,
     category: "Actividades",
-    title: "Retrato de grado",
+    title: "Compañeros el día del grado",
     caption:
-      "Retrato de un compañero con toga y birrete azul el día de la graduación.",
-    decade_tag: "1996 · Anuario",
-    thumb_url: "/images/galeria-1996/02-retrato-de-grado.png",
-    preview_url: "/images/galeria-1996/02-retrato-de-grado.png",
-    width: 620,
+      "Dos compañeros de toga junto a un amigo de traje, en una foto de la noche de graduación.",
+    decade_tag: "1996 · Compañeros",
+    thumb_url: "/images/galeria-1996/05-companeros-el-dia-del-grado.jpg",
+    preview_url: "/images/galeria-1996/05-companeros-el-dia-del-grado.jpg",
+    width: 770,
     height: 1024,
     allow_download: true,
     is_demo_art: false,
@@ -135,10 +135,13 @@ export function HomePolaroidCluster({
       const m96 = Array.isArray(json.media96) ? json.media96 : [];
       const m26 = Array.isArray(json.media2026) ? json.media2026 : [];
       // Put real uploaded/approved photos first (1996 then 2026), followed by remaining 1996 items
-      const real96 = m96.filter((m) => !m.is_demo_art);
-      const real26 = m26.filter((m) => !m.is_demo_art);
-      const demo96 = m96.filter((m) => m.is_demo_art);
-      const combined = [...real96, ...real26, ...demo96];
+      const all = [...m96, ...m26];
+      const featured = all
+        .filter((m) => m.featured_home && !m.is_demo_art)
+        .sort((a, b) => (b.featured_at || "").localeCompare(a.featured_at || ""));
+      const real = all.filter((m) => !m.featured_home && !m.is_demo_art);
+      const demo = all.filter((m) => m.is_demo_art);
+      const combined = [...featured, ...real, ...demo];
       if (combined.length > 0) {
         setLiveAssets(combined);
       }
@@ -177,9 +180,18 @@ export function HomePolaroidCluster({
   }, [liveAssets]);
 
   if (variant === "historia") {
-    const lightboxList = [...HISTORIA_DEFAULT_ITEMS, ...liveAssets];
-    const first = HISTORIA_DEFAULT_ITEMS[0];
-    const second = HISTORIA_DEFAULT_ITEMS[1];
+    const featured96 = liveAssets.filter(
+      (m) => m.featured_home && m.year === 1996 && m.published !== false
+    );
+    const first = featured96[0] ?? HISTORIA_DEFAULT_ITEMS[0];
+    const second =
+      featured96[1] ??
+      (featured96[0] ? HISTORIA_DEFAULT_ITEMS[0] : HISTORIA_DEFAULT_ITEMS[1]);
+    const lightboxList = [
+      first,
+      second,
+      ...liveAssets.filter((m) => m.id !== first.id && m.id !== second.id),
+    ];
 
     return (
       <>

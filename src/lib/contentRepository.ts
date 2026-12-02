@@ -44,6 +44,8 @@ interface RepositoryStore {
   agenda: AgendaItem[];
   admins: AdminMember[];
   milestones: HistoryMilestone[];
+  /** Catalog ids the admin removed. Fixtures must not put those photos back. */
+  removedMediaIds?: string[];
 }
 
 const LOCAL_STATE_FILE = path.join(process.cwd(), ".data", "cms-state.json");
@@ -60,6 +62,7 @@ const ARCHIVE_1996_CATEGORIES: MediaCategory[] = [
   "Compañeros",
   "Profesores",
   "Actividades",
+  "Salidas",
   "Campus",
 ];
 
@@ -125,22 +128,53 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
     }
   }
 
-  // Filter out the old blurry fake 2026 demo assets (media-2026-1, media-2026-2)
-  // and normalize year/category on all remaining assets
+  // Catalog photos (foto-1996-*) stay in the repo, but admin deletes, hides,
+  // category moves and "portada" flags must survive the next read.
+  const removedMediaIds = Array.isArray(raw.removedMediaIds)
+    ? raw.removedMediaIds.filter((id) => typeof id === "string" && id.length > 0)
+    : [];
+  const removedIds = new Set(removedMediaIds);
+
   const rawMedia = Array.isArray(raw.media)
     ? raw.media
     : structuredClone(DEMO_MEDIA_ASSETS);
+  const savedById = new Map(rawMedia.map((m) => [m.id, m]));
 
-  // Curated 1996 photos live in the repository. Drop the original
-  // faceless placeholders (media-96-*) and always re-apply the catalog,
-  // while keeping photos uploaded later from the admin panel.
+  const catalog: MediaAsset[] = DEMO_MEDIA_ASSETS.filter(
+    (demo) => !removedIds.has(demo.id)
+  ).map((demo) => {
+    const saved = savedById.get(demo.id);
+    if (!saved) return structuredClone(demo);
+    const norm = normalizeYearAndCategory(saved.year, saved.category);
+    return {
+      ...structuredClone(demo),
+      title: saved.title?.trim() || demo.title,
+      caption: saved.caption?.trim() || demo.caption,
+      album_id: saved.album_id || demo.album_id,
+      year: norm.year,
+      category: norm.category,
+      decade_tag: `${norm.year} · ${norm.category}`,
+      allow_download: saved.allow_download ?? demo.allow_download,
+      published: saved.published ?? demo.published,
+      featured_home: Boolean(saved.featured_home),
+      featured_at: saved.featured_at || undefined,
+      sort_order:
+        typeof saved.sort_order === "number" ? saved.sort_order : demo.sort_order,
+      thumb_url: demo.thumb_url,
+      preview_url: demo.preview_url,
+      width: demo.width,
+      height: demo.height,
+    };
+  });
+
   const extras: MediaAsset[] = rawMedia
     .filter(
       (m) =>
         m.id !== "media-2026-1" &&
         m.id !== "media-2026-2" &&
         !m.id.startsWith("media-96-") &&
-        !m.id.startsWith("foto-1996-")
+        !m.id.startsWith("foto-1996-") &&
+        !removedIds.has(m.id)
     )
     .map((m) => {
       const norm = normalizeYearAndCategory(m.year, m.category);
@@ -148,14 +182,13 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
         ...m,
         year: norm.year,
         category: norm.category,
+        decade_tag: `${norm.year} · ${norm.category}`,
         is_demo_art: Boolean(m.is_demo_art),
+        featured_home: Boolean(m.featured_home),
       };
     });
 
-  const cleanedMedia: MediaAsset[] = [
-    ...structuredClone(DEMO_MEDIA_ASSETS),
-    ...extras,
-  ];
+  const cleanedMedia: MediaAsset[] = [...catalog, ...extras];
 
   // Update video posters and labels if they still have old pixelated posters
   const rawVideos = Array.isArray(raw.videos)
@@ -213,6 +246,7 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
     milestones: Array.isArray(raw.milestones)
       ? raw.milestones
       : structuredClone(DEMO_HISTORY_MILESTONES),
+    removedMediaIds,
   };
 }
 
@@ -506,6 +540,12 @@ export const contentRepository = {
     return store.media
       .filter((m) => m.year === year && (includeUnpublished || m.published))
       .sort((a, b) => {
+        if (Boolean(a.featured_home) !== Boolean(b.featured_home)) {
+          return a.featured_home ? -1 : 1;
+        }
+        if (a.featured_home && b.featured_home && a.featured_at !== b.featured_at) {
+          return (b.featured_at || "").localeCompare(a.featured_at || "");
+        }
         // Real uploaded/approved photos ALWAYS come before demo placeholder art
         if (Boolean(a.is_demo_art) !== Boolean(b.is_demo_art)) {
           return a.is_demo_art ? 1 : -1;
@@ -583,6 +623,8 @@ export const contentRepository = {
         | "album_id"
         | "allow_download"
         | "published"
+        | "featured_home"
+        | "featured_at"
       >
     >
   ): Promise<MediaAsset | null> {
@@ -611,6 +653,9 @@ export const contentRepository = {
     const store = await getStore();
     const initialLen = store.media.length;
     store.media = store.media.filter((m) => m.id !== id);
+    store.removedMediaIds = Array.from(
+      new Set([...(store.removedMediaIds ?? []), id])
+    );
     await persistStore(store);
     return store.media.length < initialLen;
   },

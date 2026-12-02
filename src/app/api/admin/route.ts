@@ -7,6 +7,7 @@ import {
   submissionSchema,
   validateExternalVideoUrl,
 } from "@/lib/validation";
+import { presentVideo } from "@/lib/videoRelease";
 import { isAuthorizedAdminRequest } from "./auth/route";
 
 export const dynamic = "force-dynamic";
@@ -58,7 +59,7 @@ export async function GET(request: Request) {
         albums,
         media96,
         media2026,
-        videos,
+        videos: videos.map((video) => presentVideo(video)),
         stories,
         agenda,
         milestones,

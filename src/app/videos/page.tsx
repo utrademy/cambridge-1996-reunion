@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { VideoPlayerCard } from "@/components/VideoPlayerCard";
 import { contentRepository } from "@/lib/contentRepository";
+import { presentVideo } from "@/lib/videoRelease";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,7 @@ export default async function VideosIndexPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {videos.map((video) => (
               <div key={video.id} className="flex flex-col">
-                <VideoPlayerCard video={video} />
+                <VideoPlayerCard video={presentVideo(video)} />
                 <div className="mt-3 flex justify-end">
                   <Link
                     href={`/videos/${video.slug}`}
