@@ -41,8 +41,10 @@ export default async function Galeria2026Page() {
                     Galería 2026
                   </h1>
                   <p className="mt-2 text-base sm:text-lg text-[#111827]/80">
-                    Las fotos del gran reencuentro del 19 de diciembre de 2026.
-                    Próximamente, después del evento, más fotos.
+                    Una noche muy especial en el restaurante Necio, en
+                    Bucaramanga, con los compañeros de nuestra promoción otra
+                    vez juntos. Próximamente, también, las fotos del gran
+                    reencuentro del 19 de diciembre.
                   </p>
                 </div>
 

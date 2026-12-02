@@ -23,9 +23,7 @@ import {
 import type { GalleryYear, MediaCategory } from "@/types/cms";
 
 export function ShareMemoryForm() {
-  const [submissionType, setSubmissionType] = useState<
-    "story" | "photo" | "both"
-  >("both");
+  const [attachPhoto, setAttachPhoto] = useState(false);
   const [submitterName, setSubmitterName] = useState("");
   const [graduationInfo, setGraduationInfo] = useState("Promoción 1996");
   const [title, setTitle] = useState("");
@@ -43,7 +41,10 @@ export function ShareMemoryForm() {
   const [processingImage, setProcessingImage] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [successId, setSuccessId] = useState<string | null>(null);
+  const [success, setSuccess] = useState<{
+    id: string;
+    withPhoto: boolean;
+  } | null>(null);
 
   const handleYearChange = (yr: GalleryYear) => {
     setYearSuggestion(yr);
@@ -86,37 +87,39 @@ export function ShareMemoryForm() {
 
     if (!consentPublic || !consentPrivacy) {
       setErrorMessage(
-        "Marca las dos autorizaciones para poder enviar tu recuerdo."
+        "Marca las dos autorizaciones para poder enviar tu mensaje."
       );
       return;
     }
 
-    if (
-      (submissionType === "photo" || submissionType === "both") &&
-      !optimizedImage
-    ) {
+    if (attachPhoto && !optimizedImage) {
       setErrorMessage(
-        "Por favor selecciona una fotografía o cambia el tipo de envío a «Solo relato / mensaje»."
+        "Selecciona la fotografía o desmarca «También quiero adjuntar una fotografía» para enviar solo el mensaje."
       );
+      return;
+    }
+
+    if (attachPhoto && processingImage) {
+      setErrorMessage("Espera un momento: la fotografía todavía se está preparando.");
       return;
     }
 
     setSubmitting(true);
     try {
+      const withPhoto = attachPhoto && Boolean(optimizedImage);
       const submissionPayload = {
-        submission_type: submissionType,
+        submission_type: withPhoto ? "both" : "story",
         submitter_name: submitterName,
         submitter_graduation_info: graduationInfo,
         title,
         message_content: messageContent,
-        category_suggestion:
-          submissionType === "story" ? "Recuerdos" : categorySuggestion,
-        year_suggestion: yearSuggestion,
-        media_preview_url: optimizedImage?.previewDataUrl,
-        media_thumb_url: optimizedImage?.thumbDataUrl,
+        category_suggestion: withPhoto ? categorySuggestion : "Recuerdos",
+        year_suggestion: withPhoto ? yearSuggestion : 1996,
+        media_preview_url: withPhoto ? optimizedImage?.previewDataUrl : undefined,
+        media_thumb_url: withPhoto ? optimizedImage?.thumbDataUrl : undefined,
         consent_public_display: consentPublic,
         consent_privacy_policy: consentPrivacy,
-        allow_download: allowDownload,
+        allow_download: withPhoto ? allowDownload : false,
         honeypot,
       };
 
@@ -129,55 +132,69 @@ export function ShareMemoryForm() {
         }),
       });
 
-      const data = await response.json();
+      let data: { error?: string; submissionId?: string } = {};
+      try {
+        data = await response.json();
+      } catch {
+        setErrorMessage(
+          "El servidor no pudo recibir el envío. Si adjuntaste una foto muy pesada, intenta con una más liviana."
+        );
+        return;
+      }
+
       if (!response.ok) {
         setErrorMessage(data.error || "No se pudo completar el envío.");
         return;
       }
 
-      setSuccessId(data.submissionId || "recibido");
+      setSuccess({ id: data.submissionId || "recibido", withPhoto });
     } catch {
-      setErrorMessage("Error de red al enviar tu recuerdo.");
+      setErrorMessage("Error de red al enviar tu mensaje.");
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (successId) {
+  if (success) {
     return (
       <div className="rounded-2xl border-2 border-[#142B53]/20 bg-[#FCFBF7] p-8 text-center shadow-lg">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-900/10 text-emerald-800">
           <CheckCircle2 className="h-8 w-8" />
         </div>
         <h2 className="mt-4 font-serif text-2xl sm:text-3xl font-bold text-[#142B53]">
-          ¡Gracias por aportar a la memoria de la Promoción 1996!
+          {success.withPhoto
+            ? "Mensaje y fotografía recibidos"
+            : "Mensaje recibido"}
         </h2>
         <p className="mt-2 text-sm sm:text-base text-[#111827]/80 max-w-xl mx-auto">
-          Tu contribución ha sido recibida en la bandeja de moderación (
+          El comité lo revisa antes de publicarlo (
           <code className="rounded bg-[#142B53]/10 px-2 py-0.5 text-xs font-mono">
-            {successId}
+            {success.id}
           </code>
-          ). En cuanto el comité organizador la apruebe, aparecerá publicada en
-          las galerías del sitio web.
+          ).{" "}
+          {success.withPhoto
+            ? "Cuando lo aprueben, el mensaje aparece en Recuerdos y la foto en la galería que elegiste."
+            : "Cuando lo aprueben, el mensaje aparece en Recuerdos y Mensajes. No hace falta elegir una galería."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
             type="button"
             onClick={() => {
-              setSuccessId(null);
+              setSuccess(null);
               setTitle("");
               setMessageContent("");
               setOptimizedImage(null);
+              setAttachPhoto(false);
             }}
             className="min-h-[44px] rounded-md bg-[#A52728] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#8B1E1F]"
           >
-            Enviar otra fotografía o recuerdo
+            Enviar otro mensaje
           </button>
           <Link
-            href="/galeria/2026"
+            href="/historias"
             className="min-h-[44px] inline-flex items-center rounded-md border border-[#142B53]/25 bg-white px-5 py-2.5 text-sm font-semibold text-[#142B53] hover:bg-[#142B53] hover:text-white"
           >
-            Ir a Galería de Encuentros
+            Ver Recuerdos y Mensajes
           </Link>
         </div>
       </div>
@@ -189,7 +206,6 @@ export function ShareMemoryForm() {
       onSubmit={handleSubmit}
       className="rounded-2xl border border-[#142B53]/15 bg-[#FCFBF7] p-6 sm:p-8 shadow-md space-y-6"
     >
-      {/* Honeypot field hidden from human users */}
       <div className="sr-only" aria-hidden="true">
         <label htmlFor="website_hp">No llenar este campo</label>
         <input
@@ -202,36 +218,11 @@ export function ShareMemoryForm() {
         />
       </div>
 
-      {/* Submission Type Selector */}
-      <div>
-        <label className="block text-sm font-bold text-[#142B53] mb-2">
-          ¿Qué deseas compartir hoy?
-        </label>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {[
-            { id: "both", label: "Fotografía + Relato" },
-            { id: "photo", label: "Solo Fotografía" },
-            { id: "story", label: "Solo Relato / Mensaje" },
-          ].map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() =>
-                setSubmissionType(opt.id as "story" | "photo" | "both")
-              }
-              className={`min-h-[44px] rounded-lg border px-4 py-2.5 text-sm font-semibold transition ${
-                submissionType === opt.id
-                  ? "border-[#A52728] bg-[#A52728] text-white shadow-xs"
-                  : "border-[#142B53]/20 bg-[#F6F2E9] text-[#142B53] hover:bg-white"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <p className="rounded-xl border border-[#142B53]/15 bg-[#F6F2E9] px-4 py-3 text-sm text-[#142B53]">
+        Este formulario publica un mensaje en Recuerdos. La fotografía es
+        opcional: solo si la adjuntas te pedimos en qué galería guardarla.
+      </p>
 
-      {/* Name & Class Info */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label
@@ -269,67 +260,12 @@ export function ShareMemoryForm() {
         </div>
       </div>
 
-      {/* Year & Category */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label
-            htmlFor="yearSuggestion"
-            className="block text-sm font-bold text-[#142B53]"
-          >
-            Galería destino
-          </label>
-          <select
-            id="yearSuggestion"
-            value={yearSuggestion}
-            onChange={(e) =>
-              handleYearChange(Number(e.target.value) as GalleryYear)
-            }
-            className="mt-1.5 w-full rounded-lg border border-[#142B53]/25 bg-white px-3.5 py-2.5 text-sm text-[#111827]"
-          >
-            <option value={1996}>Galería 1996 · Archivo del colegio</option>
-            <option value={2016}>Galería 2016 · Encuentro 20 años</option>
-            <option value={2023}>Galería 2023 · Encuentro 27 años</option>
-            <option value={2026}>Galería 2026 · El gran reencuentro</option>
-          </select>
-        </div>
-
-        <div>
-          <label
-            htmlFor="categorySuggestion"
-            className="block text-sm font-bold text-[#142B53]"
-          >
-            Álbum / Pestaña sugerida
-          </label>
-          <select
-            id="categorySuggestion"
-            value={categorySuggestion}
-            onChange={(e) =>
-              handleCategoryChange(e.target.value as MediaCategory)
-            }
-            className="mt-1.5 w-full rounded-lg border border-[#142B53]/25 bg-white px-3.5 py-2.5 text-sm text-[#111827]"
-          >
-            {CATEGORIES_BY_YEAR[yearSuggestion].map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-          {submissionType === "story" && (
-            <p className="mt-1.5 text-xs text-[#111827]/70">
-              El mensaje se publica en Recuerdos, después de que el comité lo
-              apruebe. La galería solo indica el año del recuerdo.
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Title & Story */}
       <div>
         <label
           htmlFor="memoryTitle"
           className="block text-sm font-bold text-[#142B53]"
         >
-          Título del recuerdo o fotografía *
+          Título del mensaje *
         </label>
         <input
           id="memoryTitle"
@@ -337,7 +273,7 @@ export function ShareMemoryForm() {
           required
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Ej. Encuentro de amigos o recuerdo de último año"
+          placeholder="Ej. Amistades que trascienden el tiempo"
           className="mt-1.5 w-full rounded-lg border border-[#142B53]/25 bg-white px-3.5 py-2.5 text-sm text-[#111827]"
         />
       </div>
@@ -347,80 +283,147 @@ export function ShareMemoryForm() {
           htmlFor="messageContent"
           className="block text-sm font-bold text-[#142B53]"
         >
-          Tu mensaje, anécdota o descripción *
+          Tu mensaje *
         </label>
         <textarea
           id="messageContent"
-          rows={3}
+          rows={4}
           required
           value={messageContent}
           onChange={(e) => setMessageContent(e.target.value)}
-          placeholder="Escribe aquí una breve descripción de la foto o el mensaje para tus compañeros de la promoción 1996..."
+          placeholder="Escribe el mensaje para tus compañeros de la Promoción 1996."
           className="mt-1.5 w-full rounded-lg border border-[#142B53]/25 bg-white px-3.5 py-2.5 text-sm text-[#111827]"
         />
       </div>
 
-      {/* Client-Side WebP Image Upload & EXIF Cleaner */}
-      {(submissionType === "photo" || submissionType === "both") && (
-        <div className="rounded-xl border-2 border-dashed border-[#142B53]/25 bg-[#F6F2E9]/60 p-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="flex items-center gap-2 text-sm font-bold text-[#142B53]">
-                <ImagePlus className="h-4 w-4 text-[#A52728]" />
-                <span>Subir Fotografía</span>
-              </h3>
-              <p className="mt-1 text-xs text-[#111827]/75">
-                Selecciona tu fotografía (JPG, PNG o WebP). El sistema genera
-                automáticamente una vista previa optimizada lista para revisión.
-              </p>
+      <div className="rounded-xl border border-[#142B53]/15 bg-white p-4">
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={attachPhoto}
+            onChange={(e) => {
+              setAttachPhoto(e.target.checked);
+              setErrorMessage(null);
+            }}
+            className="mt-1 h-4 w-4 rounded border-[#142B53]"
+          />
+          <span>
+            <strong className="text-sm text-[#142B53]">
+              También quiero adjuntar una fotografía
+            </strong>
+            <span className="mt-0.5 block text-xs text-[#111827]/70">
+              Opcional. Si no la marcas, se envía solo el mensaje.
+            </span>
+          </span>
+        </label>
+
+        {attachPhoto && (
+          <div className="mt-4 space-y-4 border-t border-[#142B53]/10 pt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="yearSuggestion"
+                  className="block text-sm font-bold text-[#142B53]"
+                >
+                  Galería de la foto *
+                </label>
+                <select
+                  id="yearSuggestion"
+                  value={yearSuggestion}
+                  onChange={(e) =>
+                    handleYearChange(Number(e.target.value) as GalleryYear)
+                  }
+                  className="mt-1.5 w-full rounded-lg border border-[#142B53]/25 bg-white px-3.5 py-2.5 text-sm text-[#111827]"
+                >
+                  <option value={1996}>Galería 1996 · Archivo del colegio</option>
+                  <option value={2016}>Galería 2016 · Encuentro 20 años</option>
+                  <option value={2023}>Galería 2023 · Encuentro 27 años</option>
+                  <option value={2026}>Galería 2026 · El gran reencuentro</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor="categorySuggestion"
+                  className="block text-sm font-bold text-[#142B53]"
+                >
+                  Álbum de la foto *
+                </label>
+                <select
+                  id="categorySuggestion"
+                  value={categorySuggestion}
+                  onChange={(e) =>
+                    handleCategoryChange(e.target.value as MediaCategory)
+                  }
+                  className="mt-1.5 w-full rounded-lg border border-[#142B53]/25 bg-white px-3.5 py-2.5 text-sm text-[#111827]"
+                >
+                  {CATEGORIES_BY_YEAR[yearSuggestion].map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-            <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-md bg-[#142B53] px-4 py-2 text-xs font-semibold text-[#F6F2E9] hover:bg-[#1B396E] shrink-0">
-              <Upload className="h-4 w-4" />
-              <span>Seleccionar imagen</span>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handleFileChange}
-                className="sr-only"
-              />
-            </label>
+
+            <div className="rounded-xl border-2 border-dashed border-[#142B53]/25 bg-[#F6F2E9]/60 p-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="flex items-center gap-2 text-sm font-bold text-[#142B53]">
+                    <ImagePlus className="h-4 w-4 text-[#A52728]" />
+                    <span>Fotografía</span>
+                  </h3>
+                  <p className="mt-1 text-xs text-[#111827]/75">
+                    JPG, PNG o WebP. Se prepara una vista previa antes de
+                    enviarla a moderación.
+                  </p>
+                </div>
+                <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-md bg-[#142B53] px-4 py-2 text-xs font-semibold text-[#F6F2E9] hover:bg-[#1B396E] shrink-0">
+                  <Upload className="h-4 w-4" />
+                  <span>Seleccionar imagen</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFileChange}
+                    className="sr-only"
+                  />
+                </label>
+              </div>
+
+              {processingImage && (
+                <div className="mt-4 flex items-center gap-2 text-xs font-medium text-[#142B53]">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#A52728]" />
+                  <span>Preparando la fotografía...</span>
+                </div>
+              )}
+
+              {optimizedImage && (
+                <div className="mt-4 flex flex-col sm:flex-row items-center gap-4 rounded-lg border border-[#142B53]/15 bg-white p-3">
+                  <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded border border-[#142B53]/15">
+                    <Image
+                      src={optimizedImage.thumbDataUrl}
+                      alt="Vista previa de la fotografía"
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="text-xs space-y-1 flex-1">
+                    <p className="font-bold text-[#142B53]">
+                      {optimizedImage.originalName} ({optimizedImage.width}×
+                      {optimizedImage.height} px)
+                    </p>
+                    <p className="text-emerald-800 font-medium flex items-center gap-1">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      Lista para enviar ({optimizedImage.previewSizeKb} KB)
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
+        )}
+      </div>
 
-          {processingImage && (
-            <div className="mt-4 flex items-center gap-2 text-xs font-medium text-[#142B53]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#A52728]" />
-              <span>Optimizando fotografía y preparando vista previa...</span>
-            </div>
-          )}
-
-          {optimizedImage && (
-            <div className="mt-4 flex flex-col sm:flex-row items-center gap-4 rounded-lg border border-[#142B53]/15 bg-white p-3">
-              <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded border border-[#142B53]/15">
-                <Image
-                  src={optimizedImage.thumbDataUrl}
-                  alt="Vista previa optimizada"
-                  fill
-                  unoptimized
-                  className="object-cover"
-                />
-              </div>
-              <div className="text-xs space-y-1 flex-1">
-                <p className="font-bold text-[#142B53]">
-                  {optimizedImage.originalName} ({optimizedImage.width}×
-                  {optimizedImage.height} px)
-                </p>
-                <p className="text-emerald-800 font-medium flex items-center gap-1">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Fotografía lista para enviar ({optimizedImage.previewSizeKb}{" "}
-                  KB)
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Explicit Consent & Privacy Checkboxes */}
       <div className="space-y-3 rounded-xl border border-[#142B53]/15 bg-[#F6F2E9] p-4 text-xs sm:text-sm text-[#111827]">
         <label className="flex items-start gap-3 cursor-pointer">
           <input
@@ -432,8 +435,8 @@ export function ShareMemoryForm() {
           <span>
             <strong>Consentimiento de publicación conmemorativa *:</strong>{" "}
             Autorizo al comité organizador de la Promoción 1996 a publicar este
-            mensaje y/o fotografía en este portal una vez sea aprobado en
-            moderación.
+            mensaje{attachPhoto ? " y la fotografía" : ""} en este portal una
+            vez sea aprobado en moderación.
           </span>
         </label>
 
@@ -458,18 +461,20 @@ export function ShareMemoryForm() {
           </span>
         </label>
 
-        <label className="flex items-start gap-3 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={allowDownload}
-            onChange={(e) => setAllowDownload(e.target.checked)}
-            className="mt-1 h-4 w-4 rounded border-[#142B53]"
-          />
-          <span>
-            Permitir que mis compañeros de promoción puedan descargar esta
-            fotografía desde el visor de galería (opcional).
-          </span>
-        </label>
+        {attachPhoto && (
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={allowDownload}
+              onChange={(e) => setAllowDownload(e.target.checked)}
+              className="mt-1 h-4 w-4 rounded border-[#142B53]"
+            />
+            <span>
+              Permitir que mis compañeros de promoción puedan descargar esta
+              fotografía desde el visor de galería (opcional).
+            </span>
+          </label>
+        )}
       </div>
 
       {errorMessage && (
@@ -499,7 +504,11 @@ export function ShareMemoryForm() {
               <span>Enviando a moderación...</span>
             </>
           ) : (
-            <span>Enviar recuerdo para moderación</span>
+            <span>
+              {attachPhoto
+                ? "Enviar mensaje y foto para moderación"
+                : "Enviar mensaje para moderación"}
+            </span>
           )}
         </button>
       </div>

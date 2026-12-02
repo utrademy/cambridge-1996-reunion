@@ -79,6 +79,8 @@ export interface MediaAsset {
   /** Elegida en el panel para salir en los polaroids del inicio. */
   featured_home?: boolean;
   featured_at?: string;
+  /** Espacio 1, 2 o 3 del frente de Galería 1996 en el inicio. */
+  home_slot?: 1 | 2 | 3;
   sort_order: number;
   rotation_deg: number;
   created_at: string;

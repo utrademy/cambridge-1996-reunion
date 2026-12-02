@@ -1,4 +1,5 @@
 import { GALERIA_1996_FOTOS } from "./galeria1996";
+import { GALERIA_2016_FOTOS } from "./galeria2016";
 import { GALERIA_2023_FOTOS } from "./galeria2023";
 import seedAgenda from "./seed.agenda.json";
 import type {
@@ -94,7 +95,7 @@ export const DEMO_ALBUMS: Album[] = [
     title: "Mosaico y Anuario 1996",
     subtitle: "Retratos grupales y memoria de grado",
     description:
-      "Ceremonia de grado, birretes al aire, diplomas y las páginas del anuario de la Promoción 1996.",
+      "El grado, los birretes y las páginas del anuario. Son recuerdos del colegio en 1996, de nuestra promoción, que siguen vivos en la memoria como si el patio no se hubiera cerrado nunca.",
     cover_url: "/images/galeria-1996/01-birretes-al-aire.jpg",
     sort_order: 1,
     published: true,
@@ -108,7 +109,7 @@ export const DEMO_ALBUMS: Album[] = [
     title: "Compañeros, salidas y el colegio",
     subtitle: "Excursiones, salón, canchas y el campus",
     description:
-      "Compañeros de la promoción, las salidas de 1996 y las instalaciones del Colegio Nuevo Cambridge.",
+      "Compañeros, salidas y el campus del New Cambridge en 1996. Las risas del recreo, las excursiones y el lugar donde empezó esta amistad siguen en nuestra memoria.",
     cover_url: "/images/galeria-1996/18-fachada-colegio-1995.jpg",
     sort_order: 2,
     published: true,
@@ -122,7 +123,7 @@ export const DEMO_ALBUMS: Album[] = [
     title: "Reencuentro 2026 — 30 Years Reunion",
     subtitle: "Las mejores fotos del gran encuentro (19 de diciembre de 2026)",
     description:
-      "Álbum oficial del reencuentro del sábado 19 de diciembre de 2026. Próximamente, después del evento, más fotos.",
+      "Una noche muy especial en el restaurante Necio, en Bucaramanga, con los compañeros de nuestra promoción otra vez en la misma mesa. Treinta años después, el cariño se sintió igual que en el salón de 1996. Próximamente, también, las fotos del gran reencuentro del 19 de diciembre.",
     cover_url: "/images/galeria-2026-camara.jpg",
     sort_order: 3,
     published: true,
@@ -148,14 +149,14 @@ export const DEMO_ALBUMS: Album[] = [
     slug: "encuentro-2016",
     year: 2016,
     title: "Galería 2016 — Encuentro 20 años",
-    subtitle: "Nuestro reencuentro de las dos primeras décadas",
+    subtitle: "Trinidad Casa Latina, al lado de La Carreta",
     description:
-      "Álbum del encuentro de los 20 años. Todavía no hay fotografías publicadas; el espacio queda listo para cuando las subamos.",
-    cover_url: "/images/galeria-2026-camara.jpg",
+      "Encuentro de los 20 años de la Promoción 1996 en Trinidad Casa Latina, al lado de La Carreta, en la carrera 27 de Bucaramanga. Una noche de mesa larga, brindis y abrazos, veinte años después del colegio.",
+    cover_url: "/images/galeria-2016/17-foto-de-grupo.jpg",
     sort_order: 5,
     published: true,
     visibility_mode: "ALL",
-    photo_count: 0,
+    photo_count: 19,
   },
   {
     id: "album-2023-encuentro",
@@ -175,6 +176,7 @@ export const DEMO_ALBUMS: Album[] = [
 
 export const DEMO_MEDIA_ASSETS: MediaAsset[] = [
   ...GALERIA_1996_FOTOS,
+  ...GALERIA_2016_FOTOS,
   ...GALERIA_2023_FOTOS,
 ];
 
@@ -239,7 +241,7 @@ export const DEMO_STORIES: StoryItem[] = [
   },
   {
     id: "story-demo-2",
-    author_display: "Sergio G.",
+    author_display: "Sergio García (Loco)",
     author_role: "Promoción 1996",
     is_verified_author: true,
     is_editorial_example: false,
@@ -255,7 +257,7 @@ export const DEMO_STORIES: StoryItem[] = [
   },
   {
     id: "story-demo-3",
-    author_display: "Verónica C.",
+    author_display: "Verónica Cruz (Yiya)",
     author_role: "Promoción 1996",
     is_verified_author: true,
     is_editorial_example: false,
@@ -268,6 +270,54 @@ export const DEMO_STORIES: StoryItem[] = [
     published: true,
     sort_order: 3,
     created_at: "2026-10-20T10:00:00.000Z",
+  },
+  {
+    id: "story-guillermo-munoz",
+    author_display: "Guillermo Muñoz (Rolo)",
+    author_role: "Promoción 1996",
+    is_verified_author: false,
+    is_editorial_example: false,
+    title: "Los mejores recuerdos de nuestra juventud",
+    excerpt:
+      "Parece que fue ayer cuando compartíamos salones, recreos, bromas y tantas aventuras.",
+    content:
+      "Parece que fue ayer cuando compartíamos salones, recreos, bromas y tantas aventuras. Sin darnos cuenta, estábamos viviendo algunos de los mejores años de nuestras vidas. Qué felicidad poder reencontrarnos después de 30 años y recordar juntos aquella maravillosa época.",
+    year_tag: "1996 – 2026",
+    published: false,
+    sort_order: 4,
+    created_at: "2026-12-02T16:00:00.000Z",
+  },
+  {
+    id: "story-luis-betancourt",
+    author_display: "Luis Betancourt (Veneco)",
+    author_role: "Promoción 1996",
+    is_verified_author: true,
+    is_editorial_example: false,
+    title: "Amistades que trascienden el tiempo",
+    excerpt:
+      "Recuerdo con inmenso cariño a todos mis compañeros. Nuestro colegio fue el comienzo de grandes amistades.",
+    content:
+      "Recuerdo con inmenso cariño a todos mis compañeros. Nuestro colegio fue el comienzo de grandes amistades que, después de más de 30 años, siguen siendo parte de nuestras vidas. ¡Qué alegría volver a encontrarnos, abrazarnos y revivir aquellos momentos que marcaron nuestra historia! El tiempo ha pasado, pero el cariño y los recuerdos permanecen intactos. ¡Qué privilegio haber crecido juntos!",
+    year_tag: "1996 – 2026",
+    published: true,
+    sort_order: 5,
+    created_at: "2026-12-02T16:05:00.000Z",
+  },
+  {
+    id: "story-maria-leon",
+    author_display: "María León (Marucha)",
+    author_role: "Promoción 1996",
+    is_verified_author: false,
+    is_editorial_example: false,
+    title: "Volver a donde todo comenzó",
+    excerpt:
+      "Cuántas sonrisas, historias y momentos inolvidables guarda nuestro querido colegio.",
+    content:
+      "Cuántas sonrisas, historias y momentos inolvidables guarda nuestro querido colegio. Cada compañero ocupa un lugar especial en los recuerdos de aquella época. Hoy, 30 años después, tenemos la hermosa oportunidad de volver a encontrarnos y celebrar todo aquello que nos unió. ¡Qué alegría volver a verlos!",
+    year_tag: "1996 – 2026",
+    published: false,
+    sort_order: 6,
+    created_at: "2026-12-02T16:10:00.000Z",
   },
 ];
 

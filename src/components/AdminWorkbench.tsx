@@ -1008,9 +1008,9 @@ export function AdminWorkbench({
                   {allMedia.length})
                 </h3>
                 <p className="text-xs text-[#111827]/75 mt-0.5">
-                  Haz clic en la miniatura para verla. Puedes cambiar la
-                  pestaña, ocultarla, eliminarla o marcarla con «Poner en
-                  portada»: las más recientes salen en los polaroids del inicio.
+                  El frente del inicio tiene 3 espacios de la Galería 1996.
+                  En cada foto de 1996 elige el espacio 1, 2 o 3. Si un espacio
+                  queda vacío, el inicio conserva la foto de muestra de ese lugar.
                 </p>
               </div>
 
@@ -1146,6 +1146,30 @@ export function AdminWorkbench({
                       </select>
 
                       <div className="flex items-center gap-1.5">
+                        {item.year === 1996 && (
+                          <select
+                            aria-label={`Espacio en el frente para ${item.title}`}
+                            value={item.home_slot ?? ""}
+                            disabled={saving}
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              const slot = raw ? Number(raw) : 0;
+                              runMutation(
+                                "update_media",
+                                { id: item.id, home_slot: slot },
+                                slot
+                                  ? `«${item.title}» quedó en el espacio ${slot} del frente.`
+                                  : `«${item.title}» salió del frente del inicio.`
+                              );
+                            }}
+                            className="rounded border border-[#A52728]/40 bg-white px-2 py-1 text-[11px] font-bold text-[#142B53]"
+                          >
+                            <option value="">Fuera del frente</option>
+                            <option value="1">Frente · espacio 1</option>
+                            <option value="2">Frente · espacio 2</option>
+                            <option value="3">Frente · espacio 3</option>
+                          </select>
+                        )}
                         <button
                           type="button"
                           disabled={saving}
@@ -1340,7 +1364,9 @@ export function AdminWorkbench({
                           status: "approved",
                           ...options,
                         },
-                        `¡Aprobado y publicado! Ya está visible en el sitio web (${options.category}).`
+                        options.category
+                          ? `¡Aprobado y publicado! Ya está visible en el sitio web (${options.category}).`
+                          : "¡Aprobado! El mensaje ya está visible en Recuerdos y Mensajes."
                       )
                     }
                     onReject={() =>
@@ -1464,7 +1490,11 @@ export function AdminWorkbench({
                             : "bg-amber-100 text-amber-900"
                         }`}
                       >
-                        {story.published ? "Publicado" : "Oculto"}
+                        {story.published
+                          ? "Publicado"
+                          : story.is_verified_author
+                            ? "Oculto"
+                            : "Pendiente de autorización"}
                       </span>
                     </div>
                     <h4 className="mt-1 font-serif text-base font-bold text-[#142B53]">
@@ -1483,12 +1513,16 @@ export function AdminWorkbench({
                           { id: story.id, published: !story.published },
                           story.published
                             ? "Relato ocultado."
-                            : "Relato publicado."
+                            : "Mensaje autorizado y publicado en Recuerdos."
                         )
                       }
                       className="rounded border border-[#142B53]/20 px-2.5 py-1 text-xs font-semibold text-[#142B53] hover:bg-[#142B53]/5"
                     >
-                      {story.published ? "Ocultar" : "Mostrar"}
+                      {story.published
+                        ? "Ocultar"
+                        : story.is_verified_author
+                          ? "Mostrar"
+                          : "Autorizar y publicar"}
                     </button>
                     <button
                       type="button"
@@ -1702,8 +1736,8 @@ function SubmissionModerationCard({
   submission: SubmissionItem;
   onPreviewImage: (url: string, title: string, subtitle?: string) => void;
   onApprove: (options: {
-    year: GalleryYear;
-    category: MediaCategory;
+    year?: GalleryYear;
+    category?: MediaCategory;
     title: string;
     message_content: string;
   }) => Promise<boolean>;
@@ -1728,8 +1762,16 @@ function SubmissionModerationCard({
 
   const imageUrl = submission.media_preview_url || submission.media_thumb_url;
   const thumbUrl = submission.media_thumb_url || submission.media_preview_url;
+  const messageOnly = submission.submission_type === "story" && !imageUrl;
 
   const handleApproveClick = async () => {
+    if (messageOnly) {
+      await onApprove({
+        title: editTitle,
+        message_content: editMessage,
+      });
+      return;
+    }
     const [yrStr, catStr] = selectedDest.split(":");
     await onApprove({
       year: Number(yrStr) as GalleryYear,
@@ -1850,23 +1892,39 @@ function SubmissionModerationCard({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-[#A52728]">
-                  Galería y Pestaña donde se publicará
-                </label>
-                <select
-                  value={selectedDest}
-                  onChange={(e) => setSelectedDest(e.target.value)}
-                  className="mt-1 w-full rounded-lg border-2 border-[#A52728]/40 bg-white px-3 py-1.5 text-sm font-bold text-[#142B53]"
-                >
-                  {ALL_MEDIA_CATEGORIES.map((opt) => (
-                    <option
-                      key={`${opt.year}:${opt.category}`}
-                      value={`${opt.year}:${opt.category}`}
+                {messageOnly ? (
+                  <div className="rounded-lg border border-[#142B53]/15 bg-[#F6F2E9] px-3 py-2">
+                    <p className="text-[11px] font-bold uppercase text-[#142B53]/80">
+                      Dónde se publica
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-[#142B53]">
+                      Recuerdos y Mensajes
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[#111827]/65">
+                      Este envío es solo un mensaje. No tiene álbum de fotos.
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <label className="block text-[11px] font-bold uppercase text-[#A52728]">
+                      Galería y álbum de la foto
+                    </label>
+                    <select
+                      value={selectedDest}
+                      onChange={(e) => setSelectedDest(e.target.value)}
+                      className="mt-1 w-full rounded-lg border-2 border-[#A52728]/40 bg-white px-3 py-1.5 text-sm font-bold text-[#142B53]"
                     >
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                      {ALL_MEDIA_CATEGORIES.map((opt) => (
+                        <option
+                          key={`${opt.year}:${opt.category}`}
+                          value={`${opt.year}:${opt.category}`}
+                        >
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
               </div>
             </div>
 

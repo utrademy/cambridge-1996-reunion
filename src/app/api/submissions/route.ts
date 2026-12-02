@@ -1,7 +1,11 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { contentRepository } from "@/lib/contentRepository";
-import { checkRateLimit, submissionSchema } from "@/lib/validation";
+import {
+  checkRateLimit,
+  photoRequiredMessage,
+  submissionSchema,
+} from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +38,11 @@ export async function POST(request: Request) {
     const data = parsed.data;
     if (data.honeypot && data.honeypot.length > 0) {
       return NextResponse.json({ ok: true }, { status: 200 });
+    }
+
+    const photoError = photoRequiredMessage(data);
+    if (photoError) {
+      return NextResponse.json({ error: photoError }, { status: 400 });
     }
 
     const created = await contentRepository.createSubmission({

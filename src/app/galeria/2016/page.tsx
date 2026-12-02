@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Galería 2016 — Encuentro 20 años",
   description:
-    "Álbum del encuentro de los 20 años de la Promoción 1996 del New Cambridge School. Las fotografías se publicarán aquí.",
+    "Encuentro de los 20 años de la Promoción 1996 en Trinidad Casa Latina, al lado de La Carreta, carrera 27 de Bucaramanga.",
 };
 
 export default async function Galeria2016Page() {
@@ -34,9 +34,9 @@ export default async function Galeria2016Page() {
                 Galería 2016 — Encuentro 20 años
               </h1>
               <p className="mt-2 text-sm sm:text-base text-[#111827]/80 max-w-2xl">
-                Nuestro reencuentro de los 20 años. Este álbum está listo y, por
-                ahora, todavía no tiene fotografías. Las iremos publicando en
-                cuanto lleguen.
+                Encuentro de los 20 años en Trinidad Casa Latina, al lado de La
+                Carreta, en la carrera 27 de Bucaramanga. Una noche de mesa
+                larga, brindis y abrazos, veinte años después del colegio.
               </p>
             </div>
 
@@ -60,7 +60,7 @@ export default async function Galeria2016Page() {
           <InteractiveGallery
             year={2016}
             initialAssets={assets}
-            emptyHint="Aún no hay fotografías del encuentro de los 20 años. Si tienes alguna de esa noche, envíala y el comité la publicará aquí después de revisarla."
+            emptyHint="Aún no hay fotografías publicadas de esta noche. Si tienes alguna, envíala y el comité la revisará."
           />
         </div>
       </main>

@@ -639,15 +639,15 @@ export default async function HomePage() {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#D9B875]/50 bg-[#0E1E38] p-4 text-[#F6F2E9]">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D9B875]">
-                    <PartyPopper className="h-4 w-4 text-[#D9B875]" />
+                <div className="rounded-xl border border-[#D9B875]/45 bg-[#F8F1DE] p-4">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8A6A2F]">
+                    <PartyPopper className="h-4 w-4 text-[#A52728]" />
                     <span>6:00 p. m. – Medianoche</span>
                   </div>
-                  <p className="mt-1 font-serif text-base font-bold text-white">
+                  <p className="mt-1 font-serif text-base font-bold text-[#0E1E38]">
                     Fiesta en Salón Andalucía (Club Campestre)
                   </p>
-                  <p className="mt-1 text-xs text-[#F6F2E9]/85 leading-relaxed">
+                  <p className="mt-1 text-xs text-[#1F2937]/80 leading-relaxed">
                     Gran rumba de egresados con música en vivo, comida, bebidas, hora loca y celebración a lo grande de la mejor Promoción de 1996.
                   </p>
                 </div>

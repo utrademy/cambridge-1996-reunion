@@ -12,16 +12,11 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Galería 1996 — Anuario y Recuerdos",
   description:
-    "Fotografías conmemorativas del anuario, compañeros, profesores y actividades de la Promoción 1996 del New Cambridge School.",
+    "Recuerdos del colegio en 1996: anuario, compañeros y el campus de la Promoción 1996 del New Cambridge School.",
 };
 
 export default async function Galeria1996Page() {
-  const [assets, albums] = await Promise.all([
-    contentRepository.getMediaByYear(1996),
-    contentRepository.getAlbums(),
-  ]);
-
-  const albums1996 = albums.filter((a) => a.year === 1996);
+  const assets = await contentRepository.getMediaByYear(1996);
 
   return (
     <div className="min-h-screen flex flex-col bg-ivory-paper">
@@ -40,8 +35,9 @@ export default async function Galeria1996Page() {
                 Galería 1996
               </h1>
               <p className="mt-2 text-sm sm:text-base text-[#111827]/80 max-w-2xl">
-                Fotos del anuario, compañeros, profesores y actividades que
-                hicieron inolvidable nuestra generación.
+                Recuerdos del colegio en 1996, los de nuestra promoción.
+                Rostros, salones y ceremonias que siguen en la memoria, treinta
+                años después.
               </p>
             </div>
 
@@ -62,29 +58,6 @@ export default async function Galeria1996Page() {
             </div>
           </div>
 
-          {/* Curated Albums Summary */}
-          {albums1996.length > 0 && (
-            <div className="mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-              {albums1996.map((album) => (
-                <div
-                  key={album.id}
-                  className="rounded-xl border border-[#142B53]/15 bg-[#FCFBF7] p-4 shadow-2xs"
-                >
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#A52728]">
-                    Álbum {album.year}
-                  </span>
-                  <h2 className="font-serif text-lg font-bold text-[#142B53]">
-                    {album.title}
-                  </h2>
-                  <p className="mt-1 text-xs sm:text-sm text-[#111827]/75">
-                    {album.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Filterable Masonry/Grid with Keyboard Lightbox */}
           <InteractiveGallery year={1996} initialAssets={assets} />
         </div>
       </main>

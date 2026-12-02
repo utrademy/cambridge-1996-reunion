@@ -14,17 +14,39 @@ type BlobAccess = "public" | "private";
 
 let cachedAccess: BlobAccess | null = null;
 
+function readToken(): string | null {
+  const token = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+  if (!token || !token.startsWith("vercel_blob_rw_")) return null;
+  return token;
+}
+
 export function isVercelBlobConfigured(): boolean {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  return Boolean(token && token.startsWith("vercel_blob_rw_"));
+  return readToken() !== null;
 }
 
 function getToken(): string {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token || !token.startsWith("vercel_blob_rw_")) {
+  const token = readToken();
+  if (!token) {
     throw new Error("BLOB_READ_WRITE_TOKEN no está configurado.");
   }
   return token;
+}
+
+function errorText(error: unknown): string {
+  return (error instanceof Error ? error.message : String(error))
+    .replace(/vercel_blob_[a-z0-9_]+/gi, "token")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isAccessMismatch(error: unknown): boolean {
+  return /private store|does not support|public access|cannot use public|access: 'private'|access: 'public'/i.test(
+    errorText(error)
+  );
+}
+
+function isContentTypeProblem(error: unknown): boolean {
+  return /content type|contentType|not allowed/i.test(errorText(error));
 }
 
 function toAppUrl(pathname: string, blob: PutBlobResult): string {
@@ -40,48 +62,34 @@ async function putWithDetectedAccess(
   contentType: string
 ): Promise<{ blob: PutBlobResult; access: BlobAccess }> {
   const token = getToken();
+  const attempts: BlobAccess[] = cachedAccess
+    ? [cachedAccess, cachedAccess === "public" ? "private" : "public"]
+    : ["public", "private"];
+  const failures: unknown[] = [];
 
-  if (cachedAccess) {
-    const blob = await put(pathname, body, {
-      access: cachedAccess,
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType,
-      token,
-    });
-    return { blob, access: cachedAccess };
-  }
-
-  try {
-    const blob = await put(pathname, body, {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType,
-      token,
-    });
-    cachedAccess = "public";
-    return { blob, access: "public" };
-  } catch (publicError) {
-    const message =
-      publicError instanceof Error ? publicError.message : String(publicError);
-    if (
-      !/private store|public access|Cannot use public/i.test(message) &&
-      !/access/i.test(message)
-    ) {
-      // Still try private in case the store is private with a different error wording
+  for (const access of attempts) {
+    try {
+      const blob = await put(pathname, body, {
+        access,
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType,
+        token,
+      });
+      cachedAccess = access;
+      return { blob, access };
+    } catch (error) {
+      cachedAccess = null;
+      failures.push(error);
     }
-
-    const blob = await put(pathname, body, {
-      access: "private",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType,
-      token,
-    });
-    cachedAccess = "private";
-    return { blob, access: "private" };
   }
+
+  const meaningful =
+    failures.find((error) => !isAccessMismatch(error)) ??
+    failures[failures.length - 1];
+  throw meaningful instanceof Error
+    ? meaningful
+    : new Error(errorText(meaningful));
 }
 
 export async function uploadDataUrlToVercelBlob(
@@ -117,19 +125,49 @@ export async function uploadDataUrlToVercelBlob(
 
 export async function saveJsonStateToVercelBlob(
   stateData: unknown
-): Promise<boolean> {
-  if (!isVercelBlobConfigured()) return false;
-  try {
-    await putWithDetectedAccess(
-      CMS_STATE_BLOB_KEY,
-      JSON.stringify(stateData),
-      "application/json; charset=utf-8"
-    );
-    return true;
-  } catch (error) {
-    console.error("[blob] save state failed", error);
-    return false;
+): Promise<void> {
+  if (!isVercelBlobConfigured()) {
+    throw new Error("BLOB_READ_WRITE_TOKEN no está configurado.");
   }
+
+  const body = JSON.stringify(stateData);
+  const contentTypes = [
+    "application/json",
+    "text/plain",
+    "application/octet-stream",
+  ];
+  let lastError: unknown;
+
+  for (const contentType of contentTypes) {
+    try {
+      await putWithDetectedAccess(CMS_STATE_BLOB_KEY, body, contentType);
+      return;
+    } catch (error) {
+      lastError = error;
+      console.error("[blob] save state failed", contentType, errorText(error));
+      if (!isContentTypeProblem(error)) break;
+    }
+  }
+
+  if (lastError && isContentTypeProblem(lastError)) {
+    try {
+      await putWithDetectedAccess(CMS_STATE_BLOB_KEY, body, "image/jpeg");
+      return;
+    } catch (error) {
+      lastError = error;
+      console.error("[blob] save state failed", "image/jpeg", errorText(error));
+    }
+  }
+
+  const detail = errorText(lastError).slice(0, 220);
+  if (/token|unauthorized|access denied|forbidden|invalid/i.test(detail)) {
+    throw new Error(
+      "El token de Vercel Blob no pudo escribir el archivo. Revisa BLOB_READ_WRITE_TOKEN en el proyecto publicado."
+    );
+  }
+  throw new Error(
+    detail || "El almacén permanente no aceptó el archivo del sitio."
+  );
 }
 
 export async function loadJsonStateFromVercelBlob<T>(): Promise<T | null> {

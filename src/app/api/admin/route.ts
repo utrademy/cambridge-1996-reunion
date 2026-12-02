@@ -4,6 +4,7 @@ import { contentRepository } from "@/lib/contentRepository";
 import {
   checkRateLimit,
   siteSettingsUpdateSchema,
+  photoRequiredMessage,
   submissionSchema,
   validateExternalVideoUrl,
 } from "@/lib/validation";
@@ -165,6 +166,11 @@ export async function POST(request: Request) {
       const data = parsed.data;
       if (data.honeypot && data.honeypot.length > 0) {
         return NextResponse.json({ ok: true }, { status: 200 });
+      }
+
+      const photoError = photoRequiredMessage(data);
+      if (photoError) {
+        return NextResponse.json({ error: photoError }, { status: 400 });
       }
 
       const created = await contentRepository.createSubmission({

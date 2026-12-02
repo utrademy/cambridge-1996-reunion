@@ -16,12 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Galeria2023Page() {
-  const [assets, albums] = await Promise.all([
-    contentRepository.getMediaByYear(2023),
-    contentRepository.getAlbums(),
-  ]);
-
-  const albums2023 = albums.filter((a) => a.year === 2023);
+  const assets = await contentRepository.getMediaByYear(2023);
 
   return (
     <div className="min-h-screen flex flex-col bg-ivory-paper">
@@ -60,27 +55,6 @@ export default async function Galeria2023Page() {
               </Link>
             </div>
           </div>
-
-          {albums2023.length > 0 && (
-            <div className="mb-8 grid grid-cols-1 gap-4">
-              {albums2023.map((album) => (
-                <div
-                  key={album.id}
-                  className="rounded-xl border border-[#142B53]/15 bg-[#FCFBF7] p-4 shadow-2xs"
-                >
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#A52728]">
-                    Álbum {album.year}
-                  </span>
-                  <h2 className="font-serif text-lg font-bold text-[#142B53]">
-                    {album.title}
-                  </h2>
-                  <p className="mt-1 text-xs sm:text-sm text-[#111827]/75">
-                    {album.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
 
           <InteractiveGallery year={2023} initialAssets={assets} />
         </div>

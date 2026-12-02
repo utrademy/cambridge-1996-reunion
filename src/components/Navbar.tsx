@@ -260,7 +260,7 @@ export function Navbar() {
             onClick={() => setActiveHash("")}
             className="hidden sm:inline-flex min-h-[40px] items-center justify-center rounded-md bg-[#A52728] px-5 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#8B1E1F] hover:-translate-y-0.5 active:translate-y-0"
           >
-            Compartir
+            Dejar mensaje
           </Link>
 
           <button
@@ -327,7 +327,7 @@ export function Navbar() {
                 }}
                 className="flex min-h-[46px] w-full items-center justify-center rounded-md bg-[#A52728] px-5 py-3 text-base font-semibold text-white shadow-md hover:bg-[#8B1E1F]"
               >
-                + Compartir mi recuerdo o foto
+                Dejar un mensaje
               </Link>
             </div>
           </nav>

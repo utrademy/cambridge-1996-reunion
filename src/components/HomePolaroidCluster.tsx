@@ -161,22 +161,21 @@ export function HomePolaroidCluster({
     return () => window.removeEventListener("focus", onFocus);
   }, [syncLiveHomeMedia]);
 
-  // Select the 3 featured polaroids for Galería 1996:
-  // Prioritizes the first uploaded/approved real photos, falling back to GALERIA96_TRIO_FALLBACKS
+  // The three front spots of Galería 1996 are chosen in the admin panel.
+  // An empty spot keeps its editorial fallback instead of the next photo in the list.
   const galeriaTrio = useMemo(() => {
-    const realUploaded = liveAssets.filter((m) => !m.is_demo_art);
-    const result: MediaAsset[] = [];
-    for (const item of realUploaded) {
-      if (result.length < 3 && !result.some((r) => r.id === item.id)) {
-        result.push(item);
-      }
-    }
-    for (const fallback of GALERIA96_TRIO_FALLBACKS) {
-      if (result.length < 3) {
-        result.push(fallback);
-      }
-    }
-    return result;
+    const chosen = liveAssets.filter(
+      (item) =>
+        item.year === 1996 &&
+        item.published !== false &&
+        (item.home_slot === 1 || item.home_slot === 2 || item.home_slot === 3)
+    );
+    return [1, 2, 3].map((slot, index) => {
+      return (
+        chosen.find((item) => item.home_slot === slot) ??
+        GALERIA96_TRIO_FALLBACKS[index]
+      );
+    });
   }, [liveAssets]);
 
   if (variant === "historia") {

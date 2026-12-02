@@ -44,7 +44,7 @@ export function Footer() {
               </Link>
               <Link
                 href="/compartir"
-                aria-label="Compartir Recuerdo"
+                aria-label="Dejar un mensaje"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/5 text-[#F6F2E9] transition hover:border-[#D9B875] hover:bg-white/15"
               >
                 <HeartHandshake className="h-4 w-4" />
@@ -74,17 +74,17 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Legal & Independent Alumni Initiative Disclaimer */}
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#F6F2E9]/70 text-center sm:text-left">
-          <p>
-            <strong>Iniciativa independiente de exalumnos:</strong> Este portal
-            conmemorativo es organizado de manera autónoma por el comité de la{" "}
-            <span className="text-[#F6F2E9]">
-              Promoción 1996 — New Cambridge School
-            </span>{" "}
-            para celebrar sus 30 años de graduación.
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between text-center sm:text-left">
+          <p className="max-w-xl text-sm leading-relaxed text-[#F6F2E9]/90">
+            <span className="block font-semibold text-[#F6F2E9]">
+              © 2026 Luis Alfredo Betancourt y el Comité Organizador.
+            </span>
+            <span className="mt-1 block text-[#F6F2E9]/75">
+              Página creada para uso exclusivo del reencuentro de la Promoción
+              1996. Todos los derechos reservados.
+            </span>
           </p>
-          <p className="shrink-0 text-[#D9B875]">
+          <p className="shrink-0 text-sm font-semibold tracking-wide text-[#D9B875]">
             1996 – 2026 · 30 Years Reunion
           </p>
         </div>

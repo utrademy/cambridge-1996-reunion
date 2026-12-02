@@ -48,6 +48,8 @@ interface RepositoryStore {
   milestones: HistoryMilestone[];
   /** Catalog ids the admin removed. Fixtures must not put those photos back. */
   removedMediaIds?: string[];
+  /** Story ids the admin removed. Editorial seeds must not come back. */
+  removedStoryIds?: string[];
 }
 
 const LOCAL_STATE_FILE = path.join(process.cwd(), ".data", "cms-state.json");
@@ -132,6 +134,10 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
       published: saved.published ?? demo.published,
       featured_home: Boolean(saved.featured_home),
       featured_at: saved.featured_at || undefined,
+      home_slot:
+        saved.home_slot === 1 || saved.home_slot === 2 || saved.home_slot === 3
+          ? saved.home_slot
+          : undefined,
       sort_order:
         typeof saved.sort_order === "number" ? saved.sort_order : demo.sort_order,
       thumb_url: demo.thumb_url,
@@ -148,6 +154,7 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
         m.id !== "media-2026-2" &&
         !m.id.startsWith("media-96-") &&
         !m.id.startsWith("foto-1996-") &&
+        !m.id.startsWith("foto-2016-") &&
         !m.id.startsWith("foto-2023-") &&
         !removedIds.has(m.id)
     )
@@ -206,9 +213,7 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
     albums: existingAlbums,
     media: cleanedMedia,
     videos: cleanedVideos,
-    stories: Array.isArray(raw.stories)
-      ? raw.stories
-      : structuredClone(DEMO_STORIES),
+    stories: mergeEditorialStories(raw.stories, raw.removedStoryIds),
     submissions: Array.isArray(raw.submissions)
       ? raw.submissions
       : structuredClone(DEMO_SUBMISSIONS),
@@ -221,7 +226,42 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
     // The timeline is editorial copy in code, not a field the panel edits.
     milestones: structuredClone(DEMO_HISTORY_MILESTONES),
     removedMediaIds,
+    removedStoryIds: Array.isArray(raw.removedStoryIds)
+      ? raw.removedStoryIds.filter((id) => typeof id === "string" && id.length > 0)
+      : [],
   };
+}
+
+function mergeEditorialStories(
+  rawStories: StoryItem[] | undefined,
+  removedStoryIds: string[] | undefined
+): StoryItem[] {
+  const removed = new Set(
+    Array.isArray(removedStoryIds) ? removedStoryIds : []
+  );
+  const list = Array.isArray(rawStories)
+    ? rawStories.map((story) => ({ ...story }))
+    : structuredClone(DEMO_STORIES).filter((story) => !removed.has(story.id));
+
+  for (const story of list) {
+    if (story.id === "story-demo-2") {
+      story.author_display = "Sergio García (Loco)";
+    }
+    if (story.id === "story-demo-3") {
+      story.author_display = "Verónica Cruz (Yiya)";
+    }
+  }
+
+  if (Array.isArray(rawStories)) {
+    for (const seed of DEMO_STORIES) {
+      if (removed.has(seed.id)) continue;
+      if (!list.some((story) => story.id === seed.id)) {
+        list.push(structuredClone(seed));
+      }
+    }
+  }
+
+  return list;
 }
 
 const globalForRepo = globalThis as unknown as {
@@ -403,12 +443,34 @@ async function persistImageUrl(filename: string, url: string): Promise<string> {
   return localUrl;
 }
 
+function stripInlineDataUrls(store: RepositoryStore): void {
+  for (const item of store.submissions) {
+    if (item.media_preview_url?.startsWith("data:")) {
+      item.media_preview_url = undefined;
+    }
+    if (item.media_thumb_url?.startsWith("data:")) {
+      item.media_thumb_url = undefined;
+    }
+  }
+  store.media = store.media.filter(
+    (item) =>
+      !item.preview_url?.startsWith("data:") &&
+      !item.thumb_url?.startsWith("data:")
+  );
+}
+
 async function persistStore(store: RepositoryStore): Promise<void> {
+  stripInlineDataUrls(store);
   if (isVercelBlobConfigured()) {
-    const saved = await saveJsonStateToVercelBlob(store);
-    if (!saved) {
+    try {
+      await saveJsonStateToVercelBlob(store);
+    } catch (error) {
+      const detail =
+        error instanceof Error
+          ? error.message
+          : "El almacén permanente no aceptó el archivo.";
       throw new Error(
-        "No se pudo guardar el cambio en el almacenamiento permanente. El mensaje o la foto no quedaron publicados."
+        `No se pudo guardar el cambio en el almacenamiento permanente. ${detail}`
       );
     }
     globalForRepo.__cambridge96LastBlobCheckMs = Date.now();
@@ -592,8 +654,9 @@ export const contentRepository = {
         | "published"
         | "featured_home"
         | "featured_at"
+        | "home_slot"
       >
-    >
+    > & { home_slot?: 1 | 2 | 3 | 0 | null }
   ): Promise<MediaAsset | null> {
     const store = await getStore();
     const idx = store.media.findIndex((m) => m.id === id);
@@ -604,6 +667,21 @@ export const contentRepository = {
       updates.year ?? current.year,
       updates.category ?? current.category
     );
+    const requestedSlot = updates.home_slot;
+    const nextSlot =
+      requestedSlot === 1 || requestedSlot === 2 || requestedSlot === 3
+        ? requestedSlot
+        : requestedSlot === 0 || requestedSlot === null
+          ? undefined
+          : current.home_slot;
+
+    if (nextSlot) {
+      for (const item of store.media) {
+        if (item.id !== id && item.home_slot === nextSlot) {
+          item.home_slot = undefined;
+        }
+      }
+    }
 
     store.media[idx] = {
       ...current,
@@ -611,6 +689,7 @@ export const contentRepository = {
       year: norm.year,
       category: norm.category,
       decade_tag: `${norm.year} · ${norm.category}`,
+      home_slot: nextSlot,
     };
     await persistStore(store);
     return store.media[idx];
@@ -715,6 +794,7 @@ export const contentRepository = {
     const item = store.stories.find((s) => s.id === id);
     if (!item) return false;
     item.published = published;
+    if (published) item.is_verified_author = true;
     await persistStore(store);
     return true;
   },
@@ -723,6 +803,9 @@ export const contentRepository = {
     const store = await getStore();
     const initialLen = store.stories.length;
     store.stories = store.stories.filter((s) => s.id !== id);
+    store.removedStoryIds = Array.from(
+      new Set([...(store.removedStoryIds ?? []), id])
+    );
     await persistStore(store);
     return store.stories.length < initialLen;
   },
@@ -742,9 +825,10 @@ export const contentRepository = {
   ): Promise<SubmissionItem> {
     const store = await getStore();
     const timestamp = Date.now();
+    const messageOnly = payload.submission_type === "story";
 
-    let previewUrl = payload.media_preview_url;
-    let thumbUrl = payload.media_thumb_url;
+    let previewUrl = messageOnly ? undefined : payload.media_preview_url;
+    let thumbUrl = messageOnly ? undefined : payload.media_thumb_url;
 
     if (previewUrl && previewUrl.startsWith("data:")) {
       previewUrl = await persistImageUrl(
@@ -759,8 +843,12 @@ export const contentRepository = {
       );
     }
 
-    const norm =
-      payload.category_suggestion === "Recuerdos"
+    const norm = messageOnly
+      ? {
+          year: payload.year_suggestion,
+          category: "Recuerdos" as const,
+        }
+      : payload.category_suggestion === "Recuerdos"
         ? {
             year: payload.year_suggestion,
             category: "Recuerdos" as const,
@@ -808,6 +896,11 @@ export const contentRepository = {
       item.message_content = options.message_content.trim();
     }
 
+    const messageOnly =
+      item.submission_type === "story" &&
+      !item.media_preview_url &&
+      !item.media_thumb_url;
+
     const targetYear = options?.year ?? item.year_suggestion;
     const rawCat =
       options?.category ??
@@ -821,9 +914,13 @@ export const contentRepository = {
               : "Reencuentro 2026"
         : item.category_suggestion);
     const norm = normalizeYearAndCategory(targetYear, rawCat);
-    item.year_suggestion = norm.year;
-    if (item.category_suggestion !== "Recuerdos" || options?.category) {
-      item.category_suggestion = norm.category;
+    if (!messageOnly) {
+      item.year_suggestion = norm.year;
+      if (item.category_suggestion !== "Recuerdos" || options?.category) {
+        item.category_suggestion = norm.category;
+      }
+    } else {
+      item.category_suggestion = "Recuerdos";
     }
 
     if (status === "approved") {
@@ -841,7 +938,7 @@ export const contentRepository = {
           title: item.title,
           excerpt: item.message_content.slice(0, 175),
           content: item.message_content,
-          year_tag: String(norm.year),
+          year_tag: messageOnly ? "1996 – 2026" : String(norm.year),
           published: true,
           sort_order: 0,
           created_at: new Date().toISOString(),
@@ -853,7 +950,7 @@ export const contentRepository = {
         }
       }
 
-      if (item.media_preview_url || item.media_thumb_url) {
+      if (!messageOnly && (item.media_preview_url || item.media_thumb_url)) {
         const imageUrl = item.media_preview_url || item.media_thumb_url || "";
         const thumbUrl = item.media_thumb_url || imageUrl;
         // Avoid duplicate media entry if re-approving the same submission

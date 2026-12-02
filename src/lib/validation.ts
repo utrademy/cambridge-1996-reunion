@@ -140,6 +140,15 @@ export const submissionSchema = z.object({
   honeypot: z.string().max(0, "Detección anti-spam activada.").optional(),
 });
 
+export function photoRequiredMessage(data: {
+  submission_type: string;
+  media_preview_url?: string;
+}): string | null {
+  if (data.submission_type === "story") return null;
+  if (data.media_preview_url && data.media_preview_url.length > 0) return null;
+  return "Para enviar una fotografía tienes que adjuntar el archivo. Si solo quieres dejar un mensaje, envíalo sin foto.";
+}
+
 export const siteSettingsUpdateSchema = z.object({
   reunion_mode: z.enum(["PRE", "POST", "ARCHIVE"]),
   hero_title: z

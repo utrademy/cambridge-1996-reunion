@@ -6,9 +6,9 @@ import { Navbar } from "@/components/Navbar";
 import { ShareMemoryForm } from "@/components/ShareMemoryForm";
 
 export const metadata: Metadata = {
-  title: "Compartir Recuerdo o Fotografía — Promoción 1996",
+  title: "Dejar un mensaje — Promoción 1996",
   description:
-    "Envía fotografías de 1996, 2016, 2023 o 2026, o deja un mensaje para la Promoción 1996 del New Cambridge School.",
+    "Deja un mensaje para la Promoción 1996. Si quieres, adjunta también una fotografía para la galería.",
 };
 
 export default function CompartirPage() {
@@ -24,13 +24,13 @@ export default function CompartirPage() {
               <span>Participación de Exalumnos · Moderación Previa</span>
             </div>
             <h1 className="mt-2 font-serif text-3xl sm:text-5xl font-bold text-[#142B53]">
-              Compartir mi Recuerdo
+              Dejar un mensaje
             </h1>
             <p className="mt-2 text-sm sm:text-base text-[#111827]/80">
-              Aporta una foto del colegio (1996), del encuentro de los 20 años
-              (2016), del encuentro de los 27 años (2023) o del gran
-              reencuentro (2026). También puedes dejar solo un mensaje para
-              tus compañeros. Todo pasa por moderación antes de publicarse.
+              Escribe un mensaje para tus compañeros. No hace falta elegir
+              álbum: los mensajes se publican en Recuerdos, después de que el
+              comité los apruebe. Si también quieres compartir una foto, márcalo
+              en el formulario y elige la galería solo para esa foto.
             </p>
           </div>
 
