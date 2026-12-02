@@ -30,10 +30,17 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import {
+  albumIdFor,
+  CATEGORIES_BY_YEAR,
+  defaultCategoryForYear,
+  GALLERY_DESTINATIONS,
+} from "@/lib/galleryCatalog";
 import { processImageForFreeTier } from "@/lib/imageOptimizer";
 import type {
   AgendaItem,
   Album,
+  GalleryYear,
   MediaAsset,
   MediaCategory,
   ReunionMode,
@@ -62,6 +69,8 @@ interface AdminDataBundle {
   settings: SiteSettings;
   albums: Album[];
   media96: MediaAsset[];
+  media2016: MediaAsset[];
+  media2023: MediaAsset[];
   media2026: MediaAsset[];
   videos: VideoItem[];
   stories: StoryItem[];
@@ -69,42 +78,7 @@ interface AdminDataBundle {
   agenda: AgendaItem[];
 }
 
-const CATEGORIES_BY_YEAR: Record<1996 | 2026, MediaCategory[]> = {
-  1996: ["Anuario", "Compañeros", "Salidas", "Profesores", "Actividades", "Campus"],
-  2026: ["Reencuentro 2026", "Reunión 2024", "Reunión 2016"],
-};
-
-const ALL_MEDIA_CATEGORIES: Array<{
-  year: 1996 | 2026;
-  category: MediaCategory;
-  label: string;
-}> = [
-  {
-    year: 2026,
-    category: "Reencuentro 2026",
-    label: "Galería 2026 · Reencuentro 2026",
-  },
-  {
-    year: 2026,
-    category: "Reunión 2024",
-    label: "Galería 2026 · Reunión 2024",
-  },
-  {
-    year: 2026,
-    category: "Reunión 2016",
-    label: "Galería 2026 · Reunión 2016",
-  },
-  { year: 1996, category: "Anuario", label: "Galería 1996 · Anuario" },
-  { year: 1996, category: "Compañeros", label: "Galería 1996 · Compañeros" },
-  {
-    year: 1996,
-    category: "Salidas",
-    label: "Galería 1996 · Salidas con compañeros",
-  },
-  { year: 1996, category: "Profesores", label: "Galería 1996 · Profesores" },
-  { year: 1996, category: "Actividades", label: "Galería 1996 · Actividades" },
-  { year: 1996, category: "Campus", label: "Galería 1996 · Campus" },
-];
+const ALL_MEDIA_CATEGORIES = GALLERY_DESTINATIONS;
 
 const ADMIN_NAV: Array<{
   section: AdminSection;
@@ -157,7 +131,7 @@ export function AdminWorkbench({
 }) {
   const [loading, setLoading] = useState(true);
   const [authorized, setAuthorized] = useState(false);
-  const [passcode, setPasscode] = useState("cambridge1996-demo");
+  const [passcode, setPasscode] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [data, setData] = useState<AdminDataBundle | null>(null);
   const [toast, setToast] = useState<{
@@ -175,7 +149,7 @@ export function AdminWorkbench({
   } | null>(null);
 
   // Batch upload state for Galerías
-  const [uploadYear, setUploadYear] = useState<1996 | 2026>(2026);
+  const [uploadYear, setUploadYear] = useState<GalleryYear>(2026);
   const [uploadCategory, setUploadCategory] =
     useState<MediaCategory>("Reencuentro 2026");
   const [uploadCustomTitle, setUploadCustomTitle] = useState("");
@@ -186,7 +160,7 @@ export function AdminWorkbench({
 
   // New Album state
   const [newAlbumTitle, setNewAlbumTitle] = useState("");
-  const [newAlbumYear, setNewAlbumYear] = useState<1996 | 2026>(2026);
+  const [newAlbumYear, setNewAlbumYear] = useState<GalleryYear>(2026);
   const [newAlbumDesc, setNewAlbumDesc] = useState("");
 
   // New Agenda state
@@ -322,10 +296,13 @@ export function AdminWorkbench({
     }
   };
 
-  const handleYearChangeForUpload = (newYear: 1996 | 2026) => {
+  const handleYearChangeForUpload = (newYear: GalleryYear) => {
     setUploadYear(newYear);
+    const allowed = CATEGORIES_BY_YEAR[newYear];
     setUploadCategory(
-      newYear === 2026 ? "Reencuentro 2026" : "Compañeros"
+      allowed.includes(uploadCategory)
+        ? uploadCategory
+        : defaultCategoryForYear(newYear)
     );
   };
 
@@ -355,14 +332,7 @@ export function AdminWorkbench({
           uploadCustomCaption.trim() ||
           `Recuerdo fotográfico · ${uploadCategory} (${uploadYear})`;
 
-        const albumId =
-          uploadCategory === "Reunión 2016"
-            ? "album-2016-reunion"
-            : uploadCategory === "Reunión 2024"
-              ? "album-2024-reunion"
-              : uploadYear === 2026
-                ? "album-2026-reencuentro"
-                : "album-1996-anuario";
+        const albumId = albumIdFor(uploadYear, uploadCategory);
 
         const res = await fetch("/api/admin", {
           method: "POST",
@@ -442,9 +412,8 @@ export function AdminWorkbench({
             Administración CMS 1996
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-[#111827]/80">
-            Ingresa al panel para aprobar fotografías, administrar las galerías
-            1996 y 2026, configurar enlaces de videos y habilitar la encuesta de
-            Tally.
+            Ingresa al panel para aprobar fotografías y mensajes, administrar
+            las galerías y configurar el sitio.
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
@@ -458,16 +427,13 @@ export function AdminWorkbench({
               <input
                 id="adminPasscode"
                 type="password"
+                required
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
+                autoComplete="current-password"
+                placeholder="Clave del comité"
                 className="mt-1.5 w-full rounded-lg border border-[#142B53]/30 bg-white px-3.5 py-2.5 text-sm text-[#111827]"
               />
-              <p className="mt-1 text-[11px] text-[#111827]/65">
-                Clave por defecto:{" "}
-                <code className="font-mono font-bold text-[#142B53]">
-                  cambridge1996-demo
-                </code>
-              </p>
             </div>
 
             {authError && (
@@ -491,12 +457,19 @@ export function AdminWorkbench({
   const pendingSubmissions = data.submissions.filter(
     (s) => s.status === "pending"
   );
-  const allMedia = [...data.media2026, ...data.media96];
+  const allMedia = [
+    ...(data.media96 ?? []),
+    ...(data.media2016 ?? []),
+    ...(data.media2023 ?? []),
+    ...(data.media2026 ?? []),
+  ];
   const realUploadedMediaCount = allMedia.filter((m) => !m.is_demo_art).length;
 
   const filteredAdminMedia = allMedia.filter((item) => {
     if (mediaFilter === "ALL") return true;
     if (mediaFilter === "YEAR_1996") return item.year === 1996;
+    if (mediaFilter === "YEAR_2016") return item.year === 2016;
+    if (mediaFilter === "YEAR_2023") return item.year === 2023;
     if (mediaFilter === "YEAR_2026") return item.year === 2026;
     if (mediaFilter === "REAL_ONLY") return !item.is_demo_art;
     if (mediaFilter === "DEMO_ONLY") return Boolean(item.is_demo_art);
@@ -667,10 +640,12 @@ export function AdminWorkbench({
 
             <div className="rounded-xl border border-[#142B53]/15 bg-[#FCFBF7] p-5">
               <p className="text-xs font-bold uppercase tracking-wider text-[#142B53]/70">
-                Fotos Galería 1996 / 2026
+                Fotos 1996 · 2016 · 2023 · 2026
               </p>
-              <p className="mt-1 font-serif text-3xl font-bold text-[#142B53]">
-                {data.media96.length} / {data.media2026.length}
+              <p className="mt-1 font-serif text-2xl font-bold text-[#142B53]">
+                {(data.media96 ?? []).length} · {(data.media2016 ?? []).length}{" "}
+                · {(data.media2023 ?? []).length} ·{" "}
+                {(data.media2026 ?? []).length}
               </p>
               <p className="mt-1 text-xs text-emerald-800 font-semibold">
                 {realUploadedMediaCount} foto(s) nuevas subidas/aprobadas
@@ -757,10 +732,8 @@ export function AdminWorkbench({
                   Subir y Publicar Fotografías Directamente
                 </h2>
                 <p className="mt-1 text-sm text-[#111827]/80">
-                  Selecciona la galería y la pestaña destino (por ejemplo:{" "}
-                  <strong>Reencuentro 2026</strong>, <strong>Reunión 2024</strong>{" "}
-                  o <strong>Reunión 2016</strong>). Las fotos se optimizan en
-                  WebP y se publican de inmediato en el sitio web.
+                  Selecciona la galería (1996, 2016, 2023 o 2026) y la pestaña.
+                  Las fotos se optimizan y se publican de inmediato.
                 </p>
               </div>
               <div className="flex gap-2">
@@ -773,11 +746,27 @@ export function AdminWorkbench({
                   <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
                 <Link
+                  href="/galeria/2016"
+                  target="_blank"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#142B53]/25 bg-white px-3 py-1.5 text-xs font-semibold text-[#142B53] hover:bg-[#142B53] hover:text-white transition"
+                >
+                  <span>Ver 2016</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/galeria/2023"
+                  target="_blank"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#142B53]/25 bg-white px-3 py-1.5 text-xs font-semibold text-[#142B53] hover:bg-[#142B53] hover:text-white transition"
+                >
+                  <span>Ver 2023</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </Link>
+                <Link
                   href="/galeria/2026"
                   target="_blank"
                   className="inline-flex items-center gap-1 rounded-md border border-[#142B53]/25 bg-white px-3 py-1.5 text-xs font-semibold text-[#142B53] hover:bg-[#142B53] hover:text-white transition"
                 >
-                  <span>Ver Galería 2026</span>
+                  <span>Ver 2026</span>
                   <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -792,17 +781,15 @@ export function AdminWorkbench({
                   value={uploadYear}
                   onChange={(e) =>
                     handleYearChangeForUpload(
-                      Number(e.target.value) as 1996 | 2026
+                      Number(e.target.value) as GalleryYear
                     )
                   }
                   className="mt-1 w-full rounded-lg border border-[#142B53]/25 bg-white px-3 py-2.5 text-sm font-semibold text-[#142B53]"
                 >
-                  <option value={2026}>
-                    Galería 2026 (Encuentros 2016 / 2024 / 2026)
-                  </option>
-                  <option value={1996}>
-                    Galería 1996 (Anuario, Compañeros, Profesores)
-                  </option>
+                  <option value={1996}>Galería 1996</option>
+                  <option value={2016}>Galería 2016 · 20 años</option>
+                  <option value={2023}>Galería 2023 · 27 años</option>
+                  <option value={2026}>Galería 2026</option>
                 </select>
               </div>
 
@@ -927,12 +914,14 @@ export function AdminWorkbench({
                 <select
                   value={newAlbumYear}
                   onChange={(e) =>
-                    setNewAlbumYear(Number(e.target.value) as 1996 | 2026)
+                    setNewAlbumYear(Number(e.target.value) as GalleryYear)
                   }
                   className="mt-1 w-full rounded-lg border border-[#142B53]/25 bg-white px-3 py-2 text-sm"
                 >
-                  <option value={2026}>Galería 2026</option>
                   <option value={1996}>Galería 1996</option>
+                  <option value={2016}>Galería 2016</option>
+                  <option value={2023}>Galería 2023</option>
+                  <option value={2026}>Galería 2026</option>
                 </select>
               </div>
               <div className="sm:col-span-2">
@@ -988,6 +977,7 @@ export function AdminWorkbench({
                   {!album.id.startsWith("album-1996-") &&
                     !album.id.startsWith("album-2026-") &&
                     !album.id.startsWith("album-2024-") &&
+                    !album.id.startsWith("album-2023-") &&
                     !album.id.startsWith("album-2016-") && (
                       <button
                         type="button"
@@ -1029,10 +1019,15 @@ export function AdminWorkbench({
                   { id: "ALL", label: "Todas" },
                   { id: "REAL_ONLY", label: "Subidas / Aprobadas" },
                   { id: "PORTADA", label: "Portada" },
-                  { id: "Reencuentro 2026", label: "Reencuentro 2026" },
-                  { id: "Reunión 2024", label: "Reunión 2024" },
-                  { id: "Reunión 2016", label: "Reunión 2016" },
                   { id: "YEAR_1996", label: "Galería 1996" },
+                  { id: "YEAR_2016", label: "Galería 2016" },
+                  { id: "YEAR_2023", label: "Galería 2023" },
+                  { id: "YEAR_2026", label: "Galería 2026" },
+                  { id: "Reencuentro 2026", label: "Reencuentro 2026" },
+                  { id: "Retratos", label: "Retratos 2023" },
+                  { id: "La cena", label: "La cena 2023" },
+                  { id: "La fiesta", label: "La fiesta 2023" },
+                  { id: "El grupo", label: "El grupo 2023" },
                 ].map((f) => (
                   <button
                     key={f.id}
@@ -1132,7 +1127,7 @@ export function AdminWorkbench({
                             "update_media",
                             {
                               id: item.id,
-                              year: Number(yrStr) as 1996 | 2026,
+                              year: Number(yrStr) as GalleryYear,
                               category: catStr as MediaCategory,
                             },
                             `Fotografía movida a «${catStr}» (Galería ${yrStr}).`
@@ -1707,7 +1702,7 @@ function SubmissionModerationCard({
   submission: SubmissionItem;
   onPreviewImage: (url: string, title: string, subtitle?: string) => void;
   onApprove: (options: {
-    year: 1996 | 2026;
+    year: GalleryYear;
     category: MediaCategory;
     title: string;
     message_content: string;
@@ -1715,24 +1710,18 @@ function SubmissionModerationCard({
   onReject: () => Promise<boolean>;
   onDelete: () => Promise<boolean>;
 }) {
-  const initialCat =
-    submission.category_suggestion === "Recuerdos"
-      ? submission.year_suggestion === 2026
-        ? "Reencuentro 2026"
-        : "Compañeros"
-      : submission.category_suggestion === "Reencuentro"
-        ? "Reencuentro 2026"
-        : submission.category_suggestion;
-
-  const initialYear: 1996 | 2026 =
-    initialCat === "Reencuentro 2026" ||
-    initialCat === "Reunión 2016" ||
-    initialCat === "Reunión 2024"
-      ? 2026
-      : submission.year_suggestion;
+  const matchedDest = ALL_MEDIA_CATEGORIES.find(
+    (opt) =>
+      opt.year === submission.year_suggestion &&
+      opt.category === submission.category_suggestion
+  );
+  const fallbackDest =
+    ALL_MEDIA_CATEGORIES.find((opt) => opt.year === submission.year_suggestion) ??
+    ALL_MEDIA_CATEGORIES[0];
+  const initialDest = matchedDest ?? fallbackDest;
 
   const [selectedDest, setSelectedDest] = useState<string>(
-    `${initialYear}:${initialCat}`
+    `${initialDest.year}:${initialDest.category}`
   );
   const [editTitle, setEditTitle] = useState(submission.title);
   const [editMessage, setEditMessage] = useState(submission.message_content);
@@ -1743,7 +1732,7 @@ function SubmissionModerationCard({
   const handleApproveClick = async () => {
     const [yrStr, catStr] = selectedDest.split(":");
     await onApprove({
-      year: Number(yrStr) as 1996 | 2026,
+      year: Number(yrStr) as GalleryYear,
       category: catStr as MediaCategory,
       title: editTitle,
       message_content: editMessage,

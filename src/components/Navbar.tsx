@@ -29,6 +29,8 @@ const NAV_LINKS: NavItem[] = [
     href: "/galeria/1996",
     children: [
       { label: "Galería 1996 · Archivo y Anuario", href: "/galeria/1996" },
+      { label: "Galería 2016 · Encuentro 20 años", href: "/galeria/2016" },
+      { label: "Galería 2023 · Encuentro 27 años", href: "/galeria/2023" },
       { label: "Galería 2026 · El Reencuentro", href: "/galeria/2026" },
     ],
   },

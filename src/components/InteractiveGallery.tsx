@@ -5,37 +5,26 @@ import Link from "next/link";
 import { Camera, Plus } from "lucide-react";
 import { PolaroidCard } from "./PolaroidCard";
 import { LightboxModal } from "./LightboxModal";
-import type { MediaAsset, MediaCategory } from "@/types/cms";
-
-const CATEGORIES_1996: Array<"Todas" | MediaCategory> = [
-  "Todas",
-  "Anuario",
-  "Compañeros",
-  "Salidas",
-  "Profesores",
-  "Actividades",
-  "Campus",
-];
+import type { GalleryYear, MediaAsset, MediaCategory } from "@/types/cms";
+import { CATEGORIES_BY_YEAR } from "@/lib/galleryCatalog";
 
 const CATEGORY_LABEL: Partial<Record<MediaCategory | "Todas", string>> = {
   Salidas: "Salidas con compañeros",
 };
 
-const CATEGORIES_2026: Array<"Todas" | MediaCategory> = [
-  "Todas",
-  "Reencuentro 2026",
-  "Reunión 2016",
-  "Reunión 2024",
-];
-
 export function InteractiveGallery({
   year,
   initialAssets,
+  emptyHint,
 }: {
-  year: 1996 | 2026;
+  year: GalleryYear;
   initialAssets: MediaAsset[];
+  emptyHint?: string;
 }) {
-  const categories = year === 1996 ? CATEGORIES_1996 : CATEGORIES_2026;
+  const categories: Array<"Todas" | MediaCategory> = [
+    "Todas",
+    ...CATEGORIES_BY_YEAR[year],
+  ];
   const [assets, setAssets] = useState<MediaAsset[]>(initialAssets);
   const [selectedCategory, setSelectedCategory] = useState<
     "Todas" | MediaCategory
@@ -51,9 +40,18 @@ export function InteractiveGallery({
       if (!res.ok) return;
       const json = (await res.json()) as {
         media96?: MediaAsset[];
+        media2016?: MediaAsset[];
+        media2023?: MediaAsset[];
         media2026?: MediaAsset[];
       };
-      const latest = year === 1996 ? json.media96 : json.media2026;
+      const latest =
+        year === 1996
+          ? json.media96
+          : year === 2016
+            ? json.media2016
+            : year === 2023
+              ? json.media2023
+              : json.media2026;
       if (Array.isArray(latest)) {
         setAssets(latest);
       }
@@ -154,12 +152,12 @@ export function InteractiveGallery({
               : `Aún no se han subido fotografías en «${selectedCategory}»`}
           </p>
           <p className="mt-2 text-sm sm:text-base text-[#111827]/75 max-w-lg mx-auto">
-            Muy pronto iremos publicando las fotografías de{" "}
-            {selectedCategory === "Todas"
-              ? "nuestros encuentros y reuniones"
-              : `«${selectedCategory}»`}
-            . Si tienes fotos de este encuentro, compártelas para que aparezcan
-            aquí tras su aprobación.
+            {emptyHint ??
+              `Muy pronto iremos publicando las fotografías de ${
+                selectedCategory === "Todas"
+                  ? "nuestros encuentros y reuniones"
+                  : `«${selectedCategory}»`
+              }. Si tienes fotos de este encuentro, compártelas para que aparezcan aquí tras su aprobación.`}
           </p>
           <div className="mt-6">
             <Link

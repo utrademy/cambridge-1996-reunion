@@ -1,5 +1,7 @@
 export type ReunionMode = "PRE" | "POST" | "ARCHIVE";
 
+export type GalleryYear = 1996 | 2016 | 2023 | 2026;
+
 export type MediaCategory =
   | "Anuario"
   | "Compañeros"
@@ -10,7 +12,12 @@ export type MediaCategory =
   | "Reencuentro 2026"
   | "Reunión 2016"
   | "Reunión 2024"
-  | "Campus";
+  | "Campus"
+  | "Encuentro 20 años"
+  | "Retratos"
+  | "La cena"
+  | "La fiesta"
+  | "El grupo";
 
 export type VideoSlug = "historia" | "reencuentro";
 
@@ -43,7 +50,7 @@ export interface SiteSettings {
 export interface Album {
   id: string;
   slug: string;
-  year: 1996 | 2026;
+  year: GalleryYear;
   title: string;
   subtitle: string;
   description: string;
@@ -57,7 +64,7 @@ export interface Album {
 export interface MediaAsset {
   id: string;
   album_id: string;
-  year: 1996 | 2026;
+  year: GalleryYear;
   category: MediaCategory;
   title: string;
   caption: string;
@@ -116,7 +123,7 @@ export interface SubmissionItem {
   title: string;
   message_content: string;
   category_suggestion: MediaCategory | "Recuerdos";
-  year_suggestion: 1996 | 2026;
+  year_suggestion: GalleryYear;
   media_preview_url?: string;
   media_thumb_url?: string;
   consent_public_display: boolean;
@@ -145,6 +152,8 @@ export interface HistoryMilestone {
   title: string;
   description: string;
   tag: string;
+  /** Galería que abre esta tarjeta de la línea de tiempo. */
+  href: string;
 }
 
 export interface AdminMember {

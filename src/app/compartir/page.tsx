@@ -8,7 +8,7 @@ import { ShareMemoryForm } from "@/components/ShareMemoryForm";
 export const metadata: Metadata = {
   title: "Compartir Recuerdo o Fotografía — Promoción 1996",
   description:
-    "Envía tus fotografías de 1996 o 2026 y comparte tu mensaje con la Promoción 1996 del New Cambridge School.",
+    "Envía fotografías de 1996, 2016, 2023 o 2026, o deja un mensaje para la Promoción 1996 del New Cambridge School.",
 };
 
 export default function CompartirPage() {
@@ -27,8 +27,10 @@ export default function CompartirPage() {
               Compartir mi Recuerdo
             </h1>
             <p className="mt-2 text-sm sm:text-base text-[#111827]/80">
-              Aporta tus fotografías de la época escolar (1996), postales del
-              reencuentro (2026) o un mensaje para tus compañeros de promoción.
+              Aporta una foto del colegio (1996), del encuentro de los 20 años
+              (2016), del encuentro de los 27 años (2023) o del gran
+              reencuentro (2026). También puedes dejar solo un mensaje para
+              tus compañeros. Todo pasa por moderación antes de publicarse.
             </p>
           </div>
 

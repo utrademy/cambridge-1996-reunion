@@ -1,0 +1,402 @@
+[
+    {
+        "id":  "foto-2023-01",
+        "file":  "01-selfie-luces-moradas.jpg",
+        "src":  "eaff23c1-9c39-4a51-a8e5-0d179d6eadec-326cfccb-6e5e-4885-ace9-ece0eb3cdaf3.jpg",
+        "category":  "Retratos",
+        "title":  "Selfie con luces moradas",
+        "caption":  "Cuatro compañeros en la noche del encuentro de los 27 años.",
+        "w":  1024,
+        "h":  768
+    },
+    {
+        "id":  "foto-2023-02",
+        "file":  "02-selfie-mural.jpg",
+        "src":  "1e76cede-57c7-4219-9a86-40a87bd8ecb0-91dfff8a-8094-4816-a1dd-cf79d75bdfb1.jpg",
+        "category":  "Retratos",
+        "title":  "Selfie frente al mural",
+        "caption":  "Retrato de grupo bajo las luces del restaurante.",
+        "w":  1024,
+        "h":  768
+    },
+    {
+        "id":  "foto-2023-03",
+        "file":  "03-brindis-nocturno.jpg",
+        "src":  "13e1dc32-2c06-439c-b62b-ad120511d88d-bd6d4a7d-5fe9-4042-a1f1-821caa8a65f2.jpg",
+        "category":  "La fiesta",
+        "title":  "Brindis en la noche",
+        "caption":  "Un brindis entre amigos durante el encuentro.",
+        "w":  1024,
+        "h":  768
+    },
+    {
+        "id":  "foto-2023-04",
+        "file":  "04-retrato-de-noche.jpg",
+        "src":  "IMG_0109-b0bbb59b-d060-4828-a22b-f4b980b61a1b.jpg",
+        "category":  "Retratos",
+        "title":  "Retrato de noche",
+        "caption":  "Tres compañeros al cierre de la velada.",
+        "w":  1600,
+        "h":  1200
+    },
+    {
+        "id":  "foto-2023-05",
+        "file":  "05-abrazo-restaurante.jpg",
+        "src":  "41814df5-d8fe-48cb-b54d-066c4b42bb77-867c6d63-b316-4561-ab9d-0fd2e8512e06.jpg",
+        "category":  "Retratos",
+        "title":  "Abrazo en el restaurante",
+        "caption":  "Dos compañeras en la cena del encuentro de los 27 años.",
+        "w":  848,
+        "h":  1131
+    },
+    {
+        "id":  "foto-2023-06",
+        "file":  "06-mesa-de-tres.jpg",
+        "src":  "03566952-b27b-4050-8515-bfa428baf26e-9774a836-2d68-486e-bf90-9435d26c8ca9.jpg",
+        "category":  "Retratos",
+        "title":  "En la mesa",
+        "caption":  "Tres compañeros sentados a la mesa del restaurante.",
+        "w":  1131,
+        "h":  848
+    },
+    {
+        "id":  "foto-2023-07",
+        "file":  "07-pista-luces-azules.jpg",
+        "src":  "0a240288-add0-420c-8bf6-dee8c42b55b3-eb18db98-4156-47d3-a318-ffd0a891e2a8.jpg",
+        "category":  "La fiesta",
+        "title":  "La pista con luces azules",
+        "caption":  "El grupo completo en la pista, con las luces del encuentro.",
+        "w":  1024,
+        "h":  768
+    },
+    {
+        "id":  "foto-2023-08",
+        "file":  "08-grupo-en-la-noche.jpg",
+        "src":  "IMG_0101-fde2157c-c318-4400-94c8-a3a86190d768.jpg",
+        "category":  "El grupo",
+        "title":  "El grupo en la noche",
+        "caption":  "Compañeras y compañeros reunidos para la foto de la noche.",
+        "w":  1600,
+        "h":  1200
+    },
+    {
+        "id":  "foto-2023-09",
+        "file":  "09-bailando.jpg",
+        "src":  "IMG_0098-bc6e5a38-4c86-4311-9c54-ff9020932c56.jpg",
+        "category":  "La fiesta",
+        "title":  "Bailando",
+        "caption":  "La pista del encuentro, entre música y fotos.",
+        "w":  1600,
+        "h":  1200
+    },
+    {
+        "id":  "foto-2023-10",
+        "file":  "10-cuatro-amigos.jpg",
+        "src":  "IMG_0094-c9ffad61-27a7-4223-ae1c-625d5e496f45.jpg",
+        "category":  "Retratos",
+        "title":  "Cuatro amigos",
+        "caption":  "Retrato de cuatro compañeros durante la fiesta.",
+        "w":  1024,
+        "h":  768
+    },
+    {
+        "id":  "foto-2023-11",
+        "file":  "11-senal-de-paz.jpg",
+        "src":  "IMG_0091-3c8b1f3e-4693-4bd3-9020-8b74fe68cb09.jpg",
+        "category":  "Retratos",
+        "title":  "Señal de paz",
+        "caption":  "Dos compañeros brindando en el encuentro.",
+        "w":  768,
+        "h":  1024
+    },
+    {
+        "id":  "foto-2023-12",
+        "file":  "12-pista-mural.jpg",
+        "src":  "IMG_0089-1b17502c-46a9-47d4-9a3f-7230553c0f73.jpg",
+        "category":  "La fiesta",
+        "title":  "Frente al mural",
+        "caption":  "La promoción bailando frente al mural del restaurante.",
+        "w":  1600,
+        "h":  1200
+    },
+    {
+        "id":  "foto-2023-13",
+        "file":  "13-baile-en-la-pista.jpg",
+        "src":  "IMG_0088-2bb67866-0cad-4db0-a5dd-5dcac270a637.jpg",
+        "category":  "La fiesta",
+        "title":  "Baile en la pista",
+        "caption":  "Compañeros bailando en el encuentro de los 27 años.",
+        "w":  768,
+        "h":  1024
+    },
+    {
+        "id":  "foto-2023-14",
+        "file":  "14-la-pista.jpg",
+        "src":  "IMG_0087-d16cda09-a906-44c9-b37a-47fa49f9300a.jpg",
+        "category":  "La fiesta",
+        "title":  "La pista",
+        "caption":  "Otro momento de la pista, con el mural de fondo.",
+        "w":  768,
+        "h":  1024
+    },
+    {
+        "id":  "foto-2023-15",
+        "file":  "15-baile-en-pareja.jpg",
+        "src":  "IMG_0082-372ed83f-c4cb-4a7d-8d1b-e7c061300312.jpg",
+        "category":  "La fiesta",
+        "title":  "Baile en pareja",
+        "caption":  "Un baile en la pista del encuentro.",
+        "w":  768,
+        "h":  1024
+    },
+    {
+        "id":  "foto-2023-16",
+        "file":  "16-luces-verdes.jpg",
+        "src":  "IMG_0080-6aa5208f-4be3-4577-8c45-0e8cb4e06887.jpg",
+        "category":  "La fiesta",
+        "title":  "Luces verdes",
+        "caption":  "Dos compañeros posando entre las luces del salón.",
+        "w":  1600,
+        "h":  1200
+    },
+    {
+        "id":  "foto-2023-17",
+        "file":  "17-dos-amigos.jpg",
+        "src":  "IMG_0078-e6d84dcc-138a-4818-b7d0-654d65f628ac.jpg",
+        "category":  "Retratos",
+        "title":  "Dos amigos",
+        "caption":  "Retrato de dos compañeros bajo la luz roja.",
+        "w":  1600,
+        "h":  1200
+    },
+    {
+        "id":  "foto-2023-18",
+        "file":  "18-pareja.jpg",
+        "src":  "c9097f0c-2a91-4651-981d-6a562f35d8e6-094b6f60-4cac-443e-9334-ff803625cd79.jpg",
+        "category":  "Retratos",
+        "title":  "Pareja del encuentro",
+        "caption":  "Retrato de dos compañeros en la fiesta.",
+        "w":  960,
+        "h":  1280
+    },
+    {
+        "id":  "foto-2023-19",
+        "file":  "19-selfie-muro.jpg",
+        "src":  "9ada1aae-a1d4-4e3e-9947-dd94691026f3-1950926d-5941-42bf-b709-804beac9c145.jpg",
+        "category":  "Retratos",
+        "title":  "Selfie en el muro",
+        "caption":  "Tres compañeros frente al muro del restaurante.",
+        "w":  1280,
+        "h":  720
+    },
+    {
+        "id":  "foto-2023-20",
+        "file":  "20-selfie-en-la-cena.jpg",
+        "src":  "IMG_0077-c16a067c-75ef-48b7-9771-6d7e7b0c1db7.jpg",
+        "category":  "Retratos",
+        "title":  "Selfie en la cena",
+        "caption":  "Tres compañeros durante la cena del encuentro.",
+        "w":  1024,
+        "h":  768
+    },
+    {
+        "id":  "foto-2023-21",
+        "file":  "21-risas-en-la-mesa.jpg",
+        "src":  "IMG_0075-f6e9eb4d-08a5-4dc6-b230-0bf5ae3df001.jpg",
+        "category":  "Retratos",
+        "title":  "Risas en la mesa",
+        "caption":  "La misma mesa, ahora entre risas.",
+        "w":  1024,
+        "h":  768
+    },
+    {
+        "id":  "foto-2023-22",
+        "file":  "22-dos-amigos-muro.jpg",
+        "src":  "IMG_0073-55a15554-9cd0-412f-821f-02b24311b422.jpg",
+        "category":  "Retratos",
+        "title":  "Junto al muro de ladrillo",
+        "caption":  "Dos compañeros del encuentro de los 27 años.",
+        "w":  1600,
+        "h":  1200
+    },
+    {
+        "id":  "foto-2023-23",
+        "file":  "23-la-mesa-larga.jpg",
+        "src":  "IMG_0072-97bde737-2663-4467-9e08-894ca9915b45.jpg",
+        "category":  "La cena",
+        "title":  "La mesa larga",
+        "caption":  "La cena del encuentro, con la mesa ya servida.",
+        "w":  768,
+        "h":  1024
+    },
+    {
+        "id":  "foto-2023-24",
+        "file":  "24-foto-de-grupo.jpg",
+        "src":  "IMG_0071-78a867e4-86dd-4700-bda3-10a3394d2cdd.jpg",
+        "category":  "El grupo",
+        "title":  "Foto de grupo",
+        "caption":  "La promoción reunida en el restaurante, a los 27 años.",
+        "w":  1024,
+        "h":  768
+    },
+    {
+        "id":  "foto-2023-25",
+        "file":  "25-foto-de-grupo-2.jpg",
+        "src":  "IMG_0070-147df7ec-6bcf-47c0-aa74-f2c5aa7bf508.jpg",
+        "category":  "El grupo",
+        "title":  "Otra del grupo",
+        "caption":  "Segunda toma de la foto de grupo en el restaurante.",
+        "w":  1024,
+        "h":  768
+    },
+    {
+        "id":  "foto-2023-26",
+        "file":  "26-el-grupo-y-la-cena.jpg",
+        "src":  "IMG_0069-80ee23d2-50fc-4a72-b137-bffb81bbd6b3.jpg",
+        "category":  "El grupo",
+        "title":  "El grupo y la cena",
+        "caption":  "La foto de grupo, con la cena llegando a la mesa.",
+        "w":  1024,
+        "h":  768
+    },
+    {
+        "id":  "foto-2023-27",
+        "file":  "27-grupo-con-ramo.jpg",
+        "src":  "IMG_0065-fe072383-1ed1-4ec2-be4d-4dcc1b9058b4.jpg",
+        "category":  "El grupo",
+        "title":  "Grupo con el ramo",
+        "caption":  "Seis compañeros posando junto al ramo de la noche.",
+        "w":  1024,
+        "h":  768
+    },
+    {
+        "id":  "foto-2023-28",
+        "file":  "28-charla-en-la-mesa.jpg",
+        "src":  "IMG_0064-7453c634-368a-4ea5-81b5-464c29512852.jpg",
+        "category":  "La cena",
+        "title":  "Charla en la mesa",
+        "caption":  "La mesa de los compañeros, entre risas y un brindis.",
+        "w":  768,
+        "h":  1024
+    },
+    {
+        "id":  "foto-2023-29",
+        "file":  "29-la-cena-servida.jpg",
+        "src":  "IMG_0063-8b19adc6-c9d5-48c1-97c0-eb167ef21817.jpg",
+        "category":  "La cena",
+        "title":  "La cena servida",
+        "caption":  "La mesa del restaurante, con los platos y las bebidas.",
+        "w":  768,
+        "h":  1024
+    },
+    {
+        "id":  "foto-2023-30",
+        "file":  "30-de-pie-en-la-cena.jpg",
+        "src":  "IMG_0062-73c54b66-6a61-4884-99f6-4690432ff05f.jpg",
+        "category":  "La cena",
+        "title":  "De pie en la cena",
+        "caption":  "Un momento de la cena, con el ramo ya en la mesa.",
+        "w":  1600,
+        "h":  1200
+    },
+    {
+        "id":  "foto-2023-31",
+        "file":  "31-palabras-en-la-cena.jpg",
+        "src":  "IMG_0061-c12a3eb0-25c5-4d12-b60b-1f23c9baf268.jpg",
+        "category":  "La cena",
+        "title":  "Palabras en la cena",
+        "caption":  "Una compañera toma la palabra durante la cena.",
+        "w":  1600,
+        "h":  1200
+    },
+    {
+        "id":  "foto-2023-32",
+        "file":  "32-el-ramo.jpg",
+        "src":  "IMG_0060-959fac01-20fc-44f6-9321-0b1e6e827a14.jpg",
+        "category":  "La cena",
+        "title":  "El ramo de la noche",
+        "caption":  "El ramo y unas palabras en medio de la cena.",
+        "w":  768,
+        "h":  1024
+    },
+    {
+        "id":  "foto-2023-33",
+        "file":  "33-retrato-muro.jpg",
+        "src":  "IMG_0059-f1ab5ad6-edf7-42b5-8018-58012c5f6f02.jpg",
+        "category":  "Retratos",
+        "title":  "Retrato en el muro",
+        "caption":  "Dos compañeros frente al muro de ladrillo del restaurante.",
+        "w":  1600,
+        "h":  1200
+    },
+    {
+        "id":  "foto-2023-34",
+        "file":  "34-cuatro-en-la-mesa.jpg",
+        "src":  "IMG_0058-92ebf82c-3d29-4532-a4ed-388557a51750.jpg",
+        "category":  "La cena",
+        "title":  "Cuatro en la mesa",
+        "caption":  "Cuatro compañeros sentados a la mesa del encuentro.",
+        "w":  768,
+        "h":  1024
+    },
+    {
+        "id":  "foto-2023-35",
+        "file":  "35-el-brindis.jpg",
+        "src":  "IMG_0055-17c291f7-490c-4f75-ba91-bcf323d0997a.jpg",
+        "category":  "La cena",
+        "title":  "El brindis",
+        "caption":  "El brindis de la mesa, con la botella en el centro.",
+        "w":  1024,
+        "h":  768
+    },
+    {
+        "id":  "foto-2023-36",
+        "file":  "36-desde-la-mesa.jpg",
+        "src":  "IMG_0053-f64fd2a1-0dd3-4647-b13f-cb6c8dcb8c40.jpg",
+        "category":  "La cena",
+        "title":  "Desde la mesa",
+        "caption":  "La mesa vista desde un extremo, durante la cena.",
+        "w":  1600,
+        "h":  1200
+    },
+    {
+        "id":  "foto-2023-37",
+        "file":  "37-conversacion.jpg",
+        "src":  "IMG_0052-75fbd176-83d7-4f6a-b9b9-5555fd4e1d93.jpg",
+        "category":  "La cena",
+        "title":  "La conversación",
+        "caption":  "Compañeros en la conversación de la cena.",
+        "w":  1024,
+        "h":  768
+    },
+    {
+        "id":  "foto-2023-38",
+        "file":  "38-junto-a-la-decoracion.jpg",
+        "src":  "IMG_0050-96754441-2b0c-4a14-867f-3a23cfdd685f.jpg",
+        "category":  "El grupo",
+        "title":  "Junto a la decoración",
+        "caption":  "Un grupo de compañeros de pie, junto a la decoración del salón.",
+        "w":  1600,
+        "h":  1200
+    },
+    {
+        "id":  "foto-2023-39",
+        "file":  "39-comiendo.jpg",
+        "src":  "IMG_0047-28dddd5b-22be-4f08-a42e-9319365c3c11.jpg",
+        "category":  "La cena",
+        "title":  "Comiendo juntos",
+        "caption":  "La mesa larga, ya en la comida del encuentro.",
+        "w":  768,
+        "h":  1024
+    },
+    {
+        "id":  "foto-2023-40",
+        "file":  "40-las-dos-mesas.jpg",
+        "src":  "IMG_0041-b5600040-f8aa-492f-b78d-f06578a410de.jpg",
+        "category":  "El grupo",
+        "title":  "Las dos mesas",
+        "caption":  "Vista del restaurante con las dos mesas de la promoción.",
+        "w":  1024,
+        "h":  768
+    }
+]

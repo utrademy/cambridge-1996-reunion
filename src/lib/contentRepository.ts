@@ -14,10 +14,12 @@ import {
   DEMO_VIDEOS,
   PREVIOUS_COMMEMORATIVE_VIDEO_ID,
 } from "@/data/fixtures";
+import { albumIdFor, normalizeYearAndCategory } from "./galleryCatalog";
 import type {
   AdminMember,
   AgendaItem,
   Album,
+  GalleryYear,
   HistoryMilestone,
   MediaAsset,
   MediaCategory,
@@ -51,51 +53,7 @@ interface RepositoryStore {
 const LOCAL_STATE_FILE = path.join(process.cwd(), ".data", "cms-state.json");
 const TMP_STATE_FILE = path.join(os.tmpdir(), "cambridge96-cms-state.json");
 
-const REUNION_2026_CATEGORIES: MediaCategory[] = [
-  "Reencuentro 2026",
-  "Reunión 2016",
-  "Reunión 2024",
-];
-
-const ARCHIVE_1996_CATEGORIES: MediaCategory[] = [
-  "Anuario",
-  "Compañeros",
-  "Profesores",
-  "Actividades",
-  "Salidas",
-  "Campus",
-];
-
-export function normalizeYearAndCategory(
-  rawYear: number | undefined,
-  rawCategory: string | undefined
-): { year: 1996 | 2026; category: MediaCategory } {
-  const cat = (rawCategory || "").trim();
-
-  if (cat === "Reunión 2016") {
-    return { year: 2026, category: "Reunión 2016" };
-  }
-  if (cat === "Reunión 2024") {
-    return { year: 2026, category: "Reunión 2024" };
-  }
-  if (cat === "Reencuentro 2026" || cat === "Reencuentro") {
-    return { year: 2026, category: "Reencuentro 2026" };
-  }
-
-  const year: 1996 | 2026 = Number(rawYear) === 2026 ? 2026 : 1996;
-
-  if (year === 2026) {
-    if (REUNION_2026_CATEGORIES.includes(cat as MediaCategory)) {
-      return { year: 2026, category: cat as MediaCategory };
-    }
-    return { year: 2026, category: "Reencuentro 2026" };
-  }
-
-  if (ARCHIVE_1996_CATEGORIES.includes(cat as MediaCategory)) {
-    return { year: 1996, category: cat as MediaCategory };
-  }
-  return { year: 1996, category: "Compañeros" };
-}
+export { normalizeYearAndCategory };
 
 function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore {
   const settings: SiteSettings = {
@@ -111,6 +69,22 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
     const foundIdx = existingAlbums.findIndex((a) => a.id === demoAlbum.id);
     if (foundIdx === -1) {
       existingAlbums.push(structuredClone(demoAlbum));
+    } else if (
+      demoAlbum.id === "album-2016-reunion" ||
+      demoAlbum.id === "album-2023-encuentro" ||
+      demoAlbum.id === "album-2026-reencuentro"
+    ) {
+      existingAlbums[foundIdx] = {
+        ...existingAlbums[foundIdx],
+        year: demoAlbum.year,
+        title: demoAlbum.title,
+        subtitle: demoAlbum.subtitle,
+        description: demoAlbum.description,
+        cover_url: demoAlbum.cover_url,
+        slug: demoAlbum.slug,
+        photo_count: demoAlbum.photo_count,
+        published: true,
+      };
     } else if (demoAlbum.year === 2026) {
       existingAlbums[foundIdx] = {
         ...existingAlbums[foundIdx],
@@ -174,6 +148,7 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
         m.id !== "media-2026-2" &&
         !m.id.startsWith("media-96-") &&
         !m.id.startsWith("foto-1996-") &&
+        !m.id.startsWith("foto-2023-") &&
         !removedIds.has(m.id)
     )
     .map((m) => {
@@ -243,9 +218,8 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
     admins: Array.isArray(raw.admins)
       ? raw.admins
       : structuredClone(DEMO_ADMINS),
-    milestones: Array.isArray(raw.milestones)
-      ? raw.milestones
-      : structuredClone(DEMO_HISTORY_MILESTONES),
+    // The timeline is editorial copy in code, not a field the panel edits.
+    milestones: structuredClone(DEMO_HISTORY_MILESTONES),
     removedMediaIds,
   };
 }
@@ -488,7 +462,7 @@ export const contentRepository = {
   },
 
   async saveAlbum(
-    album: Partial<Album> & { title: string; year: 1996 | 2026 }
+    album: Partial<Album> & { title: string; year: GalleryYear }
   ): Promise<Album> {
     const store = await getStore();
     if (album.id) {
@@ -511,9 +485,11 @@ export const contentRepository = {
         album.description?.trim() || "Álbum conmemorativo Promoción 1996.",
       cover_url:
         album.cover_url ||
-        (album.year === 2026
-          ? "/images/galeria-2026-camara.jpg"
-          : "/images/galeria-1996/18-fachada-colegio-1995.jpg"),
+        (album.year === 2023
+          ? "/images/galeria-2023/24-foto-de-grupo.jpg"
+          : album.year === 1996
+            ? "/images/galeria-1996/18-fachada-colegio-1995.jpg"
+            : "/images/galeria-2026-camara.jpg"),
       sort_order: album.sort_order ?? store.albums.length + 1,
       published: album.published ?? true,
       visibility_mode: album.visibility_mode || "ALL",
@@ -533,7 +509,7 @@ export const contentRepository = {
   },
 
   async getMediaByYear(
-    year: 1996 | 2026,
+    year: GalleryYear,
     includeUnpublished = false
   ): Promise<MediaAsset[]> {
     const store = await getStore();
@@ -579,18 +555,9 @@ export const contentRepository = {
       asset.thumb_url || asset.preview_url
     );
 
-    const defaultAlbumId =
-      norm.category === "Reunión 2016"
-        ? "album-2016-reunion"
-        : norm.category === "Reunión 2024"
-          ? "album-2024-reunion"
-          : norm.year === 2026
-            ? "album-2026-reencuentro"
-            : "album-1996-anuario";
-
     const created: MediaAsset = {
       ...asset,
-      album_id: asset.album_id || defaultAlbumId,
+      album_id: asset.album_id || albumIdFor(norm.year, norm.category),
       year: norm.year,
       category: norm.category,
       title: cleanTitle,
@@ -824,7 +791,7 @@ export const contentRepository = {
     status: "approved" | "rejected",
     options?: {
       admin_notes?: string;
-      year?: 1996 | 2026;
+      year?: GalleryYear;
       category?: MediaCategory;
       title?: string;
       message_content?: string;
@@ -845,9 +812,13 @@ export const contentRepository = {
     const rawCat =
       options?.category ??
       (item.category_suggestion === "Recuerdos"
-        ? targetYear === 2026
-          ? "Reencuentro 2026"
-          : "Compañeros"
+        ? targetYear === 1996
+          ? "Compañeros"
+          : targetYear === 2016
+            ? "Encuentro 20 años"
+            : targetYear === 2023
+              ? "Retratos"
+              : "Reencuentro 2026"
         : item.category_suggestion);
     const norm = normalizeYearAndCategory(targetYear, rawCat);
     item.year_suggestion = norm.year;
@@ -889,49 +860,35 @@ export const contentRepository = {
         const existingMediaIdx = store.media.findIndex(
           (m) => m.id === `media-from-${item.id}`
         );
+        const mediaId = `media-from-${item.id}`;
+        const record: MediaAsset = {
+          id: mediaId,
+          album_id: albumIdFor(norm.year, norm.category),
+          year: norm.year,
+          category: norm.category,
+          title: item.title,
+          caption: `${item.message_content} — Compartido por ${item.submitter_name}`,
+          decade_tag: `${norm.year} · ${norm.category}`,
+          thumb_url: thumbUrl,
+          preview_url: imageUrl,
+          width: 1200,
+          height: 900,
+          allow_download: item.allow_download,
+          is_demo_art: false,
+          published: true,
+          sort_order: 0,
+          rotation_deg: 1.2,
+          created_at: new Date().toISOString(),
+        };
         if (existingMediaIdx >= 0) {
           store.media[existingMediaIdx] = {
             ...store.media[existingMediaIdx],
-            year: norm.year,
-            category: norm.category,
-            title: item.title,
-            caption: `${item.message_content} — Compartido por ${item.submitter_name}`,
-            decade_tag: `${norm.year} · ${norm.category}`,
-            published: true,
-            is_demo_art: false,
-            sort_order: 0,
+            ...record,
+            created_at: store.media[existingMediaIdx].created_at,
           };
-          await persistStore(store);
         } else {
-          const added = await this.addMediaAsset({
-            album_id:
-              norm.category === "Reunión 2016"
-                ? "album-2016-reunion"
-                : norm.category === "Reunión 2024"
-                  ? "album-2024-reunion"
-                  : norm.year === 2026
-                    ? "album-2026-reencuentro"
-                    : "album-1996-vida",
-            year: norm.year,
-            category: norm.category,
-            title: item.title,
-            caption: `${item.message_content} — Compartido por ${item.submitter_name}`,
-            decade_tag: `${norm.year} · ${norm.category}`,
-            thumb_url: thumbUrl,
-            preview_url: imageUrl,
-            width: 1200,
-            height: 900,
-            allow_download: item.allow_download,
-            is_demo_art: false,
-            published: true,
-            sort_order: 0,
-            rotation_deg: 1.2,
-          });
-          // Tag deterministic id so re-approving updates instead of duplicating
-          added.id = `media-from-${item.id}`;
-          await persistStore(store);
+          store.media.unshift(record);
         }
-        return item;
       }
     } else if (status === "rejected") {
       // If previously approved and now rejected, unpublish its linked media/story
@@ -953,6 +910,15 @@ export const contentRepository = {
     const store = await getStore();
     const initialLen = store.submissions.length;
     store.submissions = store.submissions.filter((s) => s.id !== id);
+    store.stories = store.stories.filter((s) => s.id !== `story-sub-${id}`);
+    const mediaId = `media-from-${id}`;
+    const hadMedia = store.media.some((m) => m.id === mediaId);
+    store.media = store.media.filter((m) => m.id !== mediaId);
+    if (hadMedia) {
+      store.removedMediaIds = Array.from(
+        new Set([...(store.removedMediaIds ?? []), mediaId])
+      );
+    }
     await persistStore(store);
     return store.submissions.length < initialLen;
   },

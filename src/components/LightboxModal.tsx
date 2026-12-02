@@ -93,15 +93,46 @@ export function LightboxModal({
           </button>
 
           {current.allow_download && (
-            <a
-              href={current.preview_url}
-              download={`${current.title.replace(/\s+/g, "-").toLowerCase()}.webp`}
+            <button
+              type="button"
               aria-label="Descargar imagen autorizada"
+              onClick={() => {
+                const filename = `${current.title
+                  .replace(/\s+/g, "-")
+                  .toLowerCase()}`;
+                const ext = current.preview_url.includes(".png")
+                  ? "png"
+                  : current.preview_url.includes(".webp")
+                    ? "webp"
+                    : "jpg";
+                void fetch(current.preview_url)
+                  .then((res) => {
+                    if (!res.ok) throw new Error("download");
+                    return res.blob();
+                  })
+                  .then((blob) => {
+                    const objectUrl = URL.createObjectURL(blob);
+                    const anchor = document.createElement("a");
+                    anchor.href = objectUrl;
+                    anchor.download = `${filename}.${ext}`;
+                    document.body.appendChild(anchor);
+                    anchor.click();
+                    anchor.remove();
+                    URL.revokeObjectURL(objectUrl);
+                  })
+                  .catch(() => {
+                    window.open(
+                      current.preview_url,
+                      "_blank",
+                      "noopener,noreferrer"
+                    );
+                  });
+              }}
               className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[#A52728] px-4 text-xs font-semibold text-white hover:bg-[#8B1E1F]"
             >
               <Download className="h-4 w-4" />
               <span className="hidden sm:inline">Descargar</span>
-            </a>
+            </button>
           )}
 
           <button

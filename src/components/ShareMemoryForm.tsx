@@ -12,9 +12,15 @@ import {
   Upload,
 } from "lucide-react";
 import {
+  CATEGORIES_BY_YEAR,
+  defaultCategoryForYear,
+  GALLERY_YEARS,
+} from "@/lib/galleryCatalog";
+import {
   processImageForFreeTier,
   type OptimizedImagePair,
 } from "@/lib/imageOptimizer";
+import type { GalleryYear, MediaCategory } from "@/types/cms";
 
 export function ShareMemoryForm() {
   const [submissionType, setSubmissionType] = useState<
@@ -25,8 +31,8 @@ export function ShareMemoryForm() {
   const [title, setTitle] = useState("");
   const [messageContent, setMessageContent] = useState("");
   const [categorySuggestion, setCategorySuggestion] =
-    useState("Reencuentro 2026");
-  const [yearSuggestion, setYearSuggestion] = useState<1996 | 2026>(2026);
+    useState<MediaCategory>("Reencuentro 2026");
+  const [yearSuggestion, setYearSuggestion] = useState<GalleryYear>(2026);
   const [consentPublic, setConsentPublic] = useState(false);
   const [consentPrivacy, setConsentPrivacy] = useState(false);
   const [allowDownload, setAllowDownload] = useState(true);
@@ -39,48 +45,20 @@ export function ShareMemoryForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successId, setSuccessId] = useState<string | null>(null);
 
-  const handleYearChange = (yr: 1996 | 2026) => {
+  const handleYearChange = (yr: GalleryYear) => {
     setYearSuggestion(yr);
-    if (yr === 2026) {
-      if (
-        !["Reencuentro 2026", "Reunión 2024", "Reunión 2016"].includes(
-          categorySuggestion
-        )
-      ) {
-        setCategorySuggestion("Reencuentro 2026");
-      }
-    } else {
-      if (
-        ![
-          "Compañeros",
-          "Anuario",
-          "Profesores",
-          "Actividades",
-          "Salidas",
-          "Campus",
-        ].includes(categorySuggestion)
-      ) {
-        setCategorySuggestion("Compañeros");
-      }
+    const allowed = CATEGORIES_BY_YEAR[yr];
+    if (!allowed.includes(categorySuggestion)) {
+      setCategorySuggestion(defaultCategoryForYear(yr));
     }
   };
 
-  const handleCategoryChange = (cat: string) => {
+  const handleCategoryChange = (cat: MediaCategory) => {
     setCategorySuggestion(cat);
-    if (["Reencuentro 2026", "Reunión 2024", "Reunión 2016"].includes(cat)) {
-      setYearSuggestion(2026);
-    } else if (
-      [
-        "Compañeros",
-        "Anuario",
-        "Profesores",
-        "Actividades",
-        "Salidas",
-        "Campus",
-      ].includes(cat)
-    ) {
-      setYearSuggestion(1996);
-    }
+    const owner = GALLERY_YEARS.find((year) =>
+      CATEGORIES_BY_YEAR[year].includes(cat)
+    );
+    if (owner) setYearSuggestion(owner);
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -105,6 +83,13 @@ export function ShareMemoryForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+
+    if (!consentPublic || !consentPrivacy) {
+      setErrorMessage(
+        "Marca las dos autorizaciones para poder enviar tu recuerdo."
+      );
+      return;
+    }
 
     if (
       (submissionType === "photo" || submissionType === "both") &&
@@ -297,16 +282,14 @@ export function ShareMemoryForm() {
             id="yearSuggestion"
             value={yearSuggestion}
             onChange={(e) =>
-              handleYearChange(Number(e.target.value) as 1996 | 2026)
+              handleYearChange(Number(e.target.value) as GalleryYear)
             }
             className="mt-1.5 w-full rounded-lg border border-[#142B53]/25 bg-white px-3.5 py-2.5 text-sm text-[#111827]"
           >
-            <option value={2026}>
-              Galería Encuentros y Reuniones (2016 / 2024 / 2026)
-            </option>
-            <option value={1996}>
-              Galería Archivo Histórico 1996 (Colegio)
-            </option>
+            <option value={1996}>Galería 1996 · Archivo del colegio</option>
+            <option value={2016}>Galería 2016 · Encuentro 20 años</option>
+            <option value={2023}>Galería 2023 · Encuentro 27 años</option>
+            <option value={2026}>Galería 2026 · El gran reencuentro</option>
           </select>
         </div>
 
@@ -320,26 +303,23 @@ export function ShareMemoryForm() {
           <select
             id="categorySuggestion"
             value={categorySuggestion}
-            onChange={(e) => handleCategoryChange(e.target.value)}
+            onChange={(e) =>
+              handleCategoryChange(e.target.value as MediaCategory)
+            }
             className="mt-1.5 w-full rounded-lg border border-[#142B53]/25 bg-white px-3.5 py-2.5 text-sm text-[#111827]"
           >
-            <optgroup label="Encuentros y Reuniones (Galería 2026)">
-              <option value="Reencuentro 2026">Reencuentro 2026</option>
-              <option value="Reunión 2024">Reunión 2024</option>
-              <option value="Reunión 2016">Reunión 2016</option>
-            </optgroup>
-            <optgroup label="Archivo Histórico 1996 (Galería 1996)">
-              <option value="Salidas">Salidas con compañeros (1996)</option>
-              <option value="Compañeros">Compañeros (1996)</option>
-              <option value="Anuario">Anuario (1996)</option>
-              <option value="Profesores">Profesores (1996)</option>
-              <option value="Actividades">Actividades (1996)</option>
-              <option value="Campus">Campus (1996)</option>
-            </optgroup>
-            <optgroup label="Muro de Mensajes">
-              <option value="Recuerdos">Solo Recuerdo Escrito</option>
-            </optgroup>
+            {CATEGORIES_BY_YEAR[yearSuggestion].map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
           </select>
+          {submissionType === "story" && (
+            <p className="mt-1.5 text-xs text-[#111827]/70">
+              El mensaje se publica en Recuerdos, después de que el comité lo
+              apruebe. La galería solo indica el año del recuerdo.
+            </p>
+          )}
         </div>
       </div>
 

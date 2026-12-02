@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Camera, Film, HeartHandshake, Lock, ShieldCheck } from "lucide-react";
+import { Camera, Film, HeartHandshake, ShieldCheck } from "lucide-react";
 import {
   ClassOf1996HeroEmblem,
   NewCambridgeNavbarLogo,
@@ -54,6 +54,12 @@ export function Footer() {
               <Link href="/galeria/1996" className="hover:text-white underline-offset-4 hover:underline">
                 Galería 1996
               </Link>
+              <Link href="/galeria/2016" className="hover:text-white underline-offset-4 hover:underline">
+                Galería 2016
+              </Link>
+              <Link href="/galeria/2023" className="hover:text-white underline-offset-4 hover:underline">
+                Galería 2023
+              </Link>
               <Link href="/galeria/2026" className="hover:text-white underline-offset-4 hover:underline">
                 Galería 2026
               </Link>
@@ -63,10 +69,6 @@ export function Footer() {
               <Link href="/privacidad" className="inline-flex items-center gap-1 hover:text-white underline-offset-4 hover:underline">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#D9B875]" />
                 Privacidad
-              </Link>
-              <Link href="/admin" className="inline-flex items-center gap-1 hover:text-white underline-offset-4 hover:underline">
-                <Lock className="h-3.5 w-3.5 text-[#D9B875]" />
-                Admin
               </Link>
             </div>
           </div>

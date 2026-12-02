@@ -28,9 +28,19 @@ async function verify() {
         "1:30 p. m.",
         "5:00 p. m.",
         "sopa de cebolla gratinada",
+        "Encuentro de los 20 años",
+        "Encuentro de los 27 años",
       ],
     },
     { path: "/galeria/1996", mustContain: ["Galería 1996", "Anuario"] },
+    {
+      path: "/galeria/2016",
+      mustContain: ["Galería 2016", "Encuentro 20 años"],
+    },
+    {
+      path: "/galeria/2023",
+      mustContain: ["Galería 2023", "Encuentro 27 años", "Selfie con luces moradas"],
+    },
     { path: "/galeria/2026", mustContain: ["Galería 2026", "Próximamente"] },
     { path: "/videos/historia", mustContain: ["Video Conmemorativo"] },
     { path: "/videos/reencuentro", mustContain: ["El Reencuentro 2026"] },
@@ -59,6 +69,20 @@ async function verify() {
       );
     }
     console.log(`✔ ${r.path} [200 OK]`);
+    if (r.path === "/" || r.path === "/admin") {
+      assert.equal(
+        html.includes("cambridge1996-demo"),
+        false,
+        `${r.path} must not reveal the admin password`
+      );
+    }
+    if (r.path === "/") {
+      assert.equal(
+        html.includes('href="/admin"'),
+        false,
+        "The public homepage must not link to /admin"
+      );
+    }
   }
 
   // 3. Verify submission API validation & staging insertion

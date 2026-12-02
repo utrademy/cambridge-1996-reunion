@@ -41,8 +41,8 @@ export default async function Galeria2026Page() {
                     Galería 2026
                   </h1>
                   <p className="mt-2 text-base sm:text-lg text-[#111827]/80">
-                    Las mejores fotos del reencuentro y nuestras reuniones de
-                    promoción (2016, 2024 y 2026).
+                    Las fotos del gran reencuentro del 19 de diciembre de 2026.
+                    Próximamente, después del evento, más fotos.
                   </p>
                 </div>
 
@@ -107,7 +107,7 @@ export default async function Galeria2026Page() {
             <div className="h-3 w-full bg-gradient-to-r from-[#A52728] via-[#142B53] to-[#0E223D]" />
           </div>
 
-          {/* Filterable Tabs: Todas, Reencuentro 2026, Reunión 2016, Reunión 2024 */}
+          {/* Filterable Tabs: Todas, Reencuentro 2026, Reunión 2024 */}
           <div className="mt-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
               <div>
@@ -116,8 +116,9 @@ export default async function Galeria2026Page() {
                 </h2>
                 <p className="text-sm text-[#111827]/75 flex items-center gap-1.5 mt-1">
                   <Calendar className="h-4 w-4 text-[#A52728] shrink-0" />
-                  Explora las fotografías por encuentro o selecciona «Todas»
-                  para ver la colección completa de nuestras reuniones.
+                  El álbum del 19 de diciembre se irá llenando después del
+                  evento. Si ya tienes una foto de una reunión previa de 2024,
+                  también puedes enviarla aquí.
                 </p>
               </div>
             </div>

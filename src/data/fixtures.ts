@@ -1,4 +1,5 @@
 import { GALERIA_1996_FOTOS } from "./galeria1996";
+import { GALERIA_2023_FOTOS } from "./galeria2023";
 import seedAgenda from "./seed.agenda.json";
 import type {
   AdminMember,
@@ -39,36 +40,49 @@ export const DEMO_SITE_SETTINGS: SiteSettings = {
 
 export const DEMO_HISTORY_MILESTONES: HistoryMilestone[] = [
   {
-    id: "h-1",
+    id: "h-1994",
     year: "1994",
     title: "Nace el New Cambridge y Nuestro 9° Grado",
     description:
       "El año en que comienza la historia del colegio como New Cambridge School y nosotros cursamos noveno grado, marcando el inicio de una generación pionera que abriría huella en cada salón y corredor.",
-    tag: "Noveno Grado · Fundación",
+    tag: "Noveno · Fundación",
+    href: "/galeria/1996",
   },
   {
-    id: "h-2",
-    year: "1995",
-    title: "Décimo Grado: Hermandad, Deporte y Tradición",
-    description:
-      "En 10° grado nuestra promoción consolidó su espíritu único entre arcadas, torneos deportivos, excursiones, ferias académicas y amistades para toda la vida.",
-    tag: "Décimo Grado · Vida Escolar",
-  },
-  {
-    id: "h-3",
+    id: "h-1996",
     year: "1996",
     title: "Graduación Class of 1996 — Primera Promoción",
     description:
       "Nuestro inolvidable 11° grado y el orgullo de graduarnos como promoción insignia del New Cambridge School: el anuario, la ceremonia de grado y la promesa de volvernos a encontrar.",
-    tag: "Undécimo Grado · Grado",
+    tag: "Grado · 11°",
+    href: "/galeria/1996",
   },
   {
-    id: "h-4",
+    id: "h-2016",
+    year: "2016",
+    title: "Encuentro de los 20 años",
+    description:
+      "Nuestro reencuentro de los 20 años. Las fotografías de esa noche se publicarán en esta galería; por ahora el álbum está listo y todavía vacío.",
+    tag: "20 Años",
+    href: "/galeria/2016",
+  },
+  {
+    id: "h-2023",
+    year: "2023",
+    title: "Encuentro de los 27 años",
+    description:
+      "Hubo un encuentro de egresados de nuestro colegio a los 27 años, en un restaurante, en preparación de este gran evento.",
+    tag: "27 Años",
+    href: "/galeria/2023",
+  },
+  {
+    id: "h-2026",
     year: "2026",
     title: "30 Years Reunion — El Gran Reencuentro",
     description:
-      "Treinta años después regresamos el sábado 19 de diciembre de 2026 para recorrer nuestro colegio, salir en chiva con papayera y celebrar a lo grande en el Salón Andalucía del Club Campestre.",
-    tag: "19 Dic 2026 · 30 Años",
+      "Treinta años después regresamos el sábado 19 de diciembre de 2026 para recorrer nuestro colegio, salir en chiva con papayera y celebrar a lo grande en el Salón Andalucía del Club Campestre. Próximamente, después del evento, más fotos.",
+    tag: "19 Dic · 30 Años",
+    href: "/galeria/2026",
   },
 ];
 
@@ -108,7 +122,7 @@ export const DEMO_ALBUMS: Album[] = [
     title: "Reencuentro 2026 — 30 Years Reunion",
     subtitle: "Las mejores fotos del gran encuentro (19 de diciembre de 2026)",
     description:
-      "Álbum oficial preparado para recibir las fotografías del reencuentro del sábado 19 de diciembre de 2026.",
+      "Álbum oficial del reencuentro del sábado 19 de diciembre de 2026. Próximamente, después del evento, más fotos.",
     cover_url: "/images/galeria-2026-camara.jpg",
     sort_order: 3,
     published: true,
@@ -131,21 +145,38 @@ export const DEMO_ALBUMS: Album[] = [
   },
   {
     id: "album-2016-reunion",
-    slug: "reunion-2016",
-    year: 2026,
-    title: "Reunión 2016 — 20 Años",
-    subtitle: "Conmemoración de nuestras dos primeras décadas",
+    slug: "encuentro-2016",
+    year: 2016,
+    title: "Galería 2016 — Encuentro 20 años",
+    subtitle: "Nuestro reencuentro de las dos primeras décadas",
     description:
-      "Fotografías y momentos inolvidables de nuestro reencuentro del año 2016.",
+      "Álbum del encuentro de los 20 años. Todavía no hay fotografías publicadas; el espacio queda listo para cuando las subamos.",
     cover_url: "/images/galeria-2026-camara.jpg",
     sort_order: 5,
     published: true,
     visibility_mode: "ALL",
     photo_count: 0,
   },
+  {
+    id: "album-2023-encuentro",
+    slug: "encuentro-2023",
+    year: 2023,
+    title: "Galería 2023 — Encuentro 27 años",
+    subtitle: "La cena de egresados, tres años antes del gran reencuentro",
+    description:
+      "Álbum de nuestro encuentro de los 27 años, que hicimos en un restaurante hace tres años: retratos, la cena, la fiesta y la foto de grupo.",
+    cover_url: "/images/galeria-2023/24-foto-de-grupo.jpg",
+    sort_order: 6,
+    published: true,
+    visibility_mode: "ALL",
+    photo_count: 40,
+  },
 ];
 
-export const DEMO_MEDIA_ASSETS: MediaAsset[] = GALERIA_1996_FOTOS;
+export const DEMO_MEDIA_ASSETS: MediaAsset[] = [
+  ...GALERIA_1996_FOTOS,
+  ...GALERIA_2023_FOTOS,
+];
 
 /** Bunny Stream embed for the commemorative film. Swap this URL when a new cut is ready. */
 export const COMMEMORATIVE_BUNNY_EMBED =

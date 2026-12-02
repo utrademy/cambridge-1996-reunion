@@ -17,6 +17,8 @@ function revalidateAllPublicPages() {
     revalidatePath("/", "layout");
     revalidatePath("/");
     revalidatePath("/galeria/1996");
+    revalidatePath("/galeria/2016");
+    revalidatePath("/galeria/2023");
     revalidatePath("/galeria/2026");
     revalidatePath("/historias");
     revalidatePath("/videos");
@@ -37,6 +39,8 @@ export async function GET(request: Request) {
       settings,
       albums,
       media96,
+      media2016,
+      media2023,
       media2026,
       videos,
       stories,
@@ -46,6 +50,8 @@ export async function GET(request: Request) {
       contentRepository.getSiteSettings(),
       contentRepository.getAlbums(false),
       contentRepository.getMediaByYear(1996, false),
+      contentRepository.getMediaByYear(2016, false),
+      contentRepository.getMediaByYear(2023, false),
       contentRepository.getMediaByYear(2026, false),
       contentRepository.getVideos(false),
       contentRepository.getStories(false),
@@ -58,6 +64,8 @@ export async function GET(request: Request) {
         settings,
         albums,
         media96,
+        media2016,
+        media2023,
         media2026,
         videos: videos.map((video) => presentVideo(video)),
         stories,
@@ -82,6 +90,8 @@ export async function GET(request: Request) {
     settings,
     albums,
     media96,
+    media2016,
+    media2023,
     media2026,
     videos,
     stories,
@@ -91,6 +101,8 @@ export async function GET(request: Request) {
     contentRepository.getSiteSettings(),
     contentRepository.getAlbums(true),
     contentRepository.getMediaByYear(1996, true),
+    contentRepository.getMediaByYear(2016, true),
+    contentRepository.getMediaByYear(2023, true),
     contentRepository.getMediaByYear(2026, true),
     contentRepository.getVideos(true),
     contentRepository.getStories(true),
@@ -105,6 +117,8 @@ export async function GET(request: Request) {
       settings,
       albums,
       media96,
+      media2016,
+      media2023,
       media2026,
       videos,
       stories,

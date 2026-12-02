@@ -338,27 +338,34 @@ export default async function HomePage() {
               id="linea-de-tiempo"
               className="mt-12 scroll-mt-24 pt-8 border-t border-[#142B53]/15"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 {milestones.map((m, index) => (
-                  <div
+                  <Link
                     key={m.id}
-                    className="relative rounded-xl border border-[#142B53]/15 bg-[#FCFBF7] p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+                    href={m.href || "/galeria/1996"}
+                    className="relative flex h-full flex-col rounded-xl border border-[#142B53]/15 bg-[#FCFBF7] p-4 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#A52728]/40 hover:shadow-md"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-display text-lg font-bold uppercase tracking-wider text-[#A52728]">
                         {m.year}
                       </span>
-                      <span className="rounded bg-[#142B53]/10 px-2 py-0.5 text-[11px] font-semibold text-[#142B53]">
-                        0{index + 1} · {m.tag}
+                      <span className="rounded bg-[#142B53]/10 px-1.5 py-0.5 text-[10px] font-semibold leading-tight text-[#142B53]">
+                        0{index + 1}
                       </span>
                     </div>
-                    <h3 className="mt-2 font-serif text-lg font-bold text-[#142B53]">
+                    <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-[#142B53]/70">
+                      {m.tag}
+                    </p>
+                    <h3 className="mt-2 font-serif text-base font-bold leading-snug text-[#142B53]">
                       {m.title}
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#111827]/80">
+                    <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[#111827]/80">
                       {m.description}
                     </p>
-                  </div>
+                    <span className="mt-3 text-xs font-semibold text-[#A52728]">
+                      Ver galería →
+                    </span>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -715,13 +722,14 @@ export default async function HomePage() {
                   <div className="p-6 sm:col-span-6 flex flex-col justify-between">
                     <div>
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#A52728]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#A52728]">
-                        Encuentros 2016 · 2024 · 2026
+                        19 de diciembre · 30 años
                       </span>
                       <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-bold text-[#0E1E38]">
                         Galería 2026
                       </h2>
                       <p className="mt-1 text-sm text-[#1F2937]/80">
-                        Las mejores fotos del reencuentro y nuestras reuniones.
+                        Las fotos del gran reencuentro. Próximamente, después
+                        del evento, más fotos.
                       </p>
                     </div>
                     <div className="mt-6">
