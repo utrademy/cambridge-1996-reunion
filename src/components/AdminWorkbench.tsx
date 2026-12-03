@@ -20,6 +20,7 @@ import {
   LogOut,
   Maximize2,
   MessageSquareQuote,
+  Pencil,
   Plus,
   RefreshCw,
   RotateCw,
@@ -160,6 +161,11 @@ export function AdminWorkbench({
   const [uploadAllowDownload, setUploadAllowDownload] = useState(true);
   const [uploadingBatch, setUploadingBatch] = useState(false);
   const [mediaFilter, setMediaFilter] = useState<string>("ALL");
+  const [mediaEdit, setMediaEdit] = useState<{
+    id: string;
+    title: string;
+    caption: string;
+  } | null>(null);
 
   // New Album state
   const [newAlbumTitle, setNewAlbumTitle] = useState("");
@@ -1124,7 +1130,8 @@ export function AdminWorkbench({
                       </div>
                     </div>
 
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#142B53]/10 pt-2.5">
+                    <div className="mt-3 space-y-2 border-t border-[#142B53]/10 pt-2.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                       <select
                         aria-label={`Cambiar categoría de ${item.title}`}
                         value={`${item.year}:${item.category}`}
@@ -1152,7 +1159,7 @@ export function AdminWorkbench({
                         ))}
                       </select>
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           type="button"
                           disabled={saving}
@@ -1257,7 +1264,90 @@ export function AdminWorkbench({
                             </>
                           )}
                         </button>
+                      </div>
+                      </div>
 
+                      {mediaEdit?.id === item.id && (
+                        <div className="space-y-2 rounded-lg border border-[#142B53]/15 bg-[#FCFBF7] p-2.5">
+                          <label className="block text-[11px] font-bold text-[#142B53]">
+                            Título
+                            <input
+                              value={mediaEdit.title}
+                              onChange={(e) =>
+                                setMediaEdit({
+                                  ...mediaEdit,
+                                  title: e.target.value,
+                                })
+                              }
+                              className="mt-1 w-full rounded border border-[#142B53]/25 bg-white px-2 py-1.5 text-sm font-semibold"
+                            />
+                          </label>
+                          <label className="block text-[11px] font-bold text-[#142B53]">
+                            Descripción
+                            <textarea
+                              value={mediaEdit.caption}
+                              rows={3}
+                              onChange={(e) =>
+                                setMediaEdit({
+                                  ...mediaEdit,
+                                  caption: e.target.value,
+                                })
+                              }
+                              className="mt-1 w-full rounded border border-[#142B53]/25 bg-white px-2 py-1.5 text-sm font-normal"
+                            />
+                          </label>
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setMediaEdit(null)}
+                              className="rounded border border-[#142B53]/20 px-2.5 py-1 text-xs font-semibold text-[#142B53]"
+                            >
+                              Cancelar
+                            </button>
+                            <button
+                              type="button"
+                              disabled={saving || mediaEdit.title.trim().length < 2}
+                              onClick={async () => {
+                                const draft = mediaEdit;
+                                const ok = await runMutation(
+                                  "update_media",
+                                  {
+                                    id: item.id,
+                                    title: draft.title.trim(),
+                                    caption: draft.caption.trim(),
+                                  },
+                                  `«${draft.title.trim()}» actualizada.`
+                                );
+                                if (ok) setMediaEdit(null);
+                              }}
+                              className="rounded bg-[#142B53] px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50"
+                            >
+                              Guardar
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() =>
+                            setMediaEdit(
+                              mediaEdit?.id === item.id
+                                ? null
+                                : {
+                                    id: item.id,
+                                    title: item.title,
+                                    caption: item.caption,
+                                  }
+                            )
+                          }
+                          className="inline-flex shrink-0 items-center gap-1 rounded border border-[#142B53]/25 bg-white px-2.5 py-1 text-xs font-semibold text-[#142B53] hover:bg-[#F6F2E9]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Editar
+                        </button>
                         <button
                           type="button"
                           disabled={saving}
@@ -1269,9 +1359,10 @@ export function AdminWorkbench({
                             )
                           }
                           title="Eliminar fotografía"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#A52728]/30 text-[#A52728] hover:bg-[#A52728] hover:text-white transition"
+                          className="inline-flex shrink-0 items-center gap-1 rounded border border-[#A52728]/40 bg-white px-2.5 py-1 text-xs font-semibold text-[#A52728] hover:bg-[#A52728] hover:text-white"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
+                          Borrar
                         </button>
                       </div>
                     </div>
