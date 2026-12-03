@@ -28,7 +28,9 @@ export async function processImageForFreeTier(
     throw new Error("La imagen original supera el límite de 15 MB.");
   }
 
-  const bitmap = await createImageBitmap(file);
+  const bitmap = await createImageBitmap(file, {
+    imageOrientation: "from-image",
+  });
   const origW = bitmap.width;
   const origH = bitmap.height;
 
@@ -78,4 +80,29 @@ export async function processImageForFreeTier(
     thumbDataUrl: thumb.dataUrl,
     thumbSizeKb: Math.round(thumb.blob.size / 1024),
   };
+}
+
+/** Turns an already-encoded preview so the file is saved upright. */
+export async function rotateDataUrl(
+  dataUrl: string,
+  degrees: number
+): Promise<string> {
+  const deg = ((Math.round(degrees / 90) * 90) % 360 + 360) % 360;
+  if (deg === 0) return dataUrl;
+
+  const img = await createImageBitmap(await (await fetch(dataUrl)).blob());
+  const swap = deg === 90 || deg === 270;
+  const canvas = document.createElement("canvas");
+  canvas.width = swap ? img.height : img.width;
+  canvas.height = swap ? img.width : img.height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    img.close();
+    throw new Error("No fue posible girar la fotografía.");
+  }
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate((deg * Math.PI) / 180);
+  ctx.drawImage(img, -img.width / 2, -img.height / 2);
+  img.close();
+  return canvas.toDataURL("image/webp", 0.78);
 }

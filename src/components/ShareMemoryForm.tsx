@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ImagePlus,
   Loader2,
+  RotateCw,
   ShieldCheck,
   Sparkles,
   Upload,
@@ -18,8 +19,10 @@ import {
 } from "@/lib/galleryCatalog";
 import {
   processImageForFreeTier,
+  rotateDataUrl,
   type OptimizedImagePair,
 } from "@/lib/imageOptimizer";
+import { photoRotationStyle } from "@/lib/photoOrientation";
 import type { GalleryYear, MediaCategory } from "@/types/cms";
 
 export function ShareMemoryForm() {
@@ -38,6 +41,7 @@ export function ShareMemoryForm() {
 
   const [optimizedImage, setOptimizedImage] =
     useState<OptimizedImagePair | null>(null);
+  const [photoTurn, setPhotoTurn] = useState<0 | 90 | 180 | 270>(0);
   const [processingImage, setProcessingImage] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -69,6 +73,7 @@ export function ShareMemoryForm() {
     setProcessingImage(true);
     try {
       const result = await processImageForFreeTier(file);
+      setPhotoTurn(0);
       setOptimizedImage(result);
     } catch (err) {
       setErrorMessage(
@@ -107,6 +112,12 @@ export function ShareMemoryForm() {
     setSubmitting(true);
     try {
       const withPhoto = attachPhoto && Boolean(optimizedImage);
+      let previewUrl = optimizedImage?.previewDataUrl;
+      let thumbUrl = optimizedImage?.thumbDataUrl;
+      if (withPhoto && optimizedImage && photoTurn) {
+        previewUrl = await rotateDataUrl(optimizedImage.previewDataUrl, photoTurn);
+        thumbUrl = await rotateDataUrl(optimizedImage.thumbDataUrl, photoTurn);
+      }
       const submissionPayload = {
         submission_type: withPhoto ? "both" : "story",
         submitter_name: submitterName,
@@ -115,8 +126,8 @@ export function ShareMemoryForm() {
         message_content: messageContent,
         category_suggestion: withPhoto ? categorySuggestion : "Recuerdos",
         year_suggestion: withPhoto ? yearSuggestion : 1996,
-        media_preview_url: withPhoto ? optimizedImage?.previewDataUrl : undefined,
-        media_thumb_url: withPhoto ? optimizedImage?.thumbDataUrl : undefined,
+        media_preview_url: withPhoto ? previewUrl : undefined,
+        media_thumb_url: withPhoto ? thumbUrl : undefined,
         consent_public_display: consentPublic,
         consent_privacy_policy: consentPrivacy,
         allow_download: withPhoto ? allowDownload : false,
@@ -404,6 +415,7 @@ export function ShareMemoryForm() {
                       alt="Vista previa de la fotografía"
                       fill
                       unoptimized
+                      style={photoRotationStyle(photoTurn)}
                       className="object-cover"
                     />
                   </div>
@@ -416,6 +428,17 @@ export function ShareMemoryForm() {
                       <Sparkles className="h-3.5 w-3.5" />
                       Lista para enviar ({optimizedImage.previewSizeKb} KB)
                     </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPhotoTurn((current) => ((current + 90) % 360) as 0 | 90 | 180 | 270)
+                      }
+                      className="mt-1 inline-flex items-center gap-1 rounded border border-[#142B53]/25 bg-[#F6F2E9] px-2 py-1 text-[11px] font-bold text-[#142B53]"
+                    >
+                      <RotateCw className="h-3 w-3" />
+                      Girar para enderezar
+                      {photoTurn ? ` · ${photoTurn}°` : ""}
+                    </button>
                   </div>
                 </div>
               )}

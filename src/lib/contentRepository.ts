@@ -15,6 +15,7 @@ import {
   PREVIOUS_COMMEMORATIVE_VIDEO_ID,
 } from "@/data/fixtures";
 import { albumIdFor, normalizeYearAndCategory } from "./galleryCatalog";
+import { normalizeQuarter } from "./photoOrientation";
 import type {
   AdminMember,
   AgendaItem,
@@ -30,6 +31,7 @@ import type {
   VideoSlug,
 } from "@/types/cms";
 import {
+  blobFailureMessage,
   isVercelBlobConfigured,
   loadJsonStateFromVercelBlob,
   saveJsonStateToVercelBlob,
@@ -138,6 +140,7 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
         saved.home_slot === 1 || saved.home_slot === 2 || saved.home_slot === 3
           ? saved.home_slot
           : undefined,
+      image_rotation: normalizeQuarter(saved.image_rotation),
       sort_order:
         typeof saved.sort_order === "number" ? saved.sort_order : demo.sort_order,
       thumb_url: demo.thumb_url,
@@ -339,12 +342,15 @@ function writeDiskStore(store: RepositoryStore): number {
   return latestMtime;
 }
 
+const BLOB_REFRESH_MS = 60_000;
+
 async function getStore(): Promise<RepositoryStore> {
-  // 1. If Vercel Blob is configured, refresh if not checked in the last 800ms
+  // Refresh at most once a minute per server instance. Every visit used to
+  // list the Blob store, and those operations are what suspended the Hobby plan.
   if (isVercelBlobConfigured()) {
     const now = Date.now();
     const lastCheck = globalForRepo.__cambridge96LastBlobCheckMs || 0;
-    if (!globalForRepo.__cambridge96StaticStore || now - lastCheck > 800) {
+    if (!globalForRepo.__cambridge96StaticStore || now - lastCheck > BLOB_REFRESH_MS) {
       globalForRepo.__cambridge96LastBlobCheckMs = now;
       const remoteState = await loadJsonStateFromVercelBlob<RepositoryStore>();
       if (remoteState && remoteState.settings && remoteState.media) {
@@ -417,11 +423,18 @@ function saveDataUrlToLocalUploads(
   }
 }
 
+function extensionForDataUrl(url: string): string {
+  if (url.startsWith("data:image/png")) return "png";
+  if (url.startsWith("data:image/jpeg") || url.startsWith("data:image/jpg")) return "jpg";
+  return "webp";
+}
+
 async function persistImageUrl(filename: string, url: string): Promise<string> {
   if (!url.startsWith("data:")) return url;
+  const pathname = filename.replace(/\.[a-z0-9]+$/i, `.${extensionForDataUrl(url)}`);
 
   if (isVercelBlobConfigured()) {
-    const uploaded = await uploadDataUrlToVercelBlob(filename, url);
+    const uploaded = await uploadDataUrlToVercelBlob(pathname, url);
     if (
       uploaded.storageMode === "vercel-blob" &&
       uploaded.url &&
@@ -434,7 +447,7 @@ async function persistImageUrl(filename: string, url: string): Promise<string> {
     );
   }
 
-  const localUrl = saveDataUrlToLocalUploads(filename, url);
+  const localUrl = saveDataUrlToLocalUploads(pathname, url);
   if (!localUrl) {
     throw new Error(
       "La foto no quedó guardada. En el sitio publicado hace falta la variable BLOB_READ_WRITE_TOKEN de Vercel; sin ella el servidor no conserva las subidas del panel."
@@ -465,13 +478,7 @@ async function persistStore(store: RepositoryStore): Promise<void> {
     try {
       await saveJsonStateToVercelBlob(store);
     } catch (error) {
-      const detail =
-        error instanceof Error
-          ? error.message
-          : "El almacén permanente no aceptó el archivo.";
-      throw new Error(
-        `No se pudo guardar el cambio en el almacenamiento permanente. ${detail}`
-      );
+      throw new Error(blobFailureMessage(error));
     }
     globalForRepo.__cambridge96LastBlobCheckMs = Date.now();
   } else if (process.env.VERCEL) {
@@ -655,6 +662,7 @@ export const contentRepository = {
         | "featured_home"
         | "featured_at"
         | "home_slot"
+        | "image_rotation"
       >
     > & { home_slot?: 1 | 2 | 3 | 0 | null }
   ): Promise<MediaAsset | null> {
@@ -690,6 +698,10 @@ export const contentRepository = {
       category: norm.category,
       decade_tag: `${norm.year} · ${norm.category}`,
       home_slot: nextSlot,
+      image_rotation:
+        updates.image_rotation === undefined
+          ? normalizeQuarter(current.image_rotation)
+          : normalizeQuarter(updates.image_rotation),
     };
     await persistStore(store);
     return store.media[idx];

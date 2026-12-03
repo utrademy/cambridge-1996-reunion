@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { Expand } from "lucide-react";
+import { photoRotationStyle } from "@/lib/photoOrientation";
 import type { MediaAsset } from "@/types/cms";
 
 export function PolaroidCard({
@@ -16,23 +17,8 @@ export function PolaroidCard({
   priority?: boolean;
   handwrittenLabel?: string;
 }) {
-  const deg = asset.rotation_deg || 0;
-  const tiltClass =
-    deg <= -2
-      ? "-rotate-[2.5deg]"
-      : deg < 0
-        ? "-rotate-[1.5deg]"
-        : deg >= 2
-          ? "rotate-[2.5deg]"
-          : deg > 0
-            ? "rotate-[1.5deg]"
-            : "";
-
   return (
-    <div
-      style={{ transform: `rotate(${asset.rotation_deg || 0}deg)` }}
-      className="polaroid-frame album-tape-top group mx-auto w-[88%] max-w-[380px] sm:w-full sm:max-w-none transition-transform duration-300 hover:!rotate-0 hover:scale-[1.03] hover:z-20 rounded-[3px]"
-    >
+    <div className="polaroid-frame album-tape-top group mx-auto w-[88%] max-w-[380px] sm:w-full sm:max-w-none transition-transform duration-300 hover:scale-[1.03] hover:z-20 rounded-[3px]">
       <button
         type="button"
         onClick={() => onSelect?.(asset)}
@@ -51,7 +37,8 @@ export function PolaroidCard({
               asset.thumb_url.startsWith("/api/") ||
               asset.thumb_url.includes("blob.vercel-storage.com")
             }
-            className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
+            style={photoRotationStyle(asset.image_rotation)}
+            className={`object-cover ${
               asset.height > asset.width ? "object-[center_22%]" : "object-center"
             }`}
           />

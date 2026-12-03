@@ -22,6 +22,7 @@ import {
   MessageSquareQuote,
   Plus,
   RefreshCw,
+  RotateCw,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -37,6 +38,7 @@ import {
   GALLERY_DESTINATIONS,
 } from "@/lib/galleryCatalog";
 import { processImageForFreeTier } from "@/lib/imageOptimizer";
+import { photoRotationStyle } from "@/lib/photoOrientation";
 import type {
   AgendaItem,
   Album,
@@ -146,6 +148,7 @@ export function AdminWorkbench({
     url: string;
     title: string;
     subtitle?: string;
+    rotation?: number;
   } | null>(null);
 
   // Batch upload state for Galerías
@@ -354,7 +357,8 @@ export function AdminWorkbench({
               is_demo_art: false,
               published: true,
               sort_order: 0,
-              rotation_deg: i % 2 === 0 ? 1.4 : -1.4,
+              rotation_deg: 0,
+              image_rotation: 0,
             },
           }),
         });
@@ -848,7 +852,8 @@ export function AdminWorkbench({
                   className="h-4 w-4 rounded"
                 />
                 <span>
-                  Permitir descarga de estas fotografías en el visor público
+                  Permitir descarga de estas fotografías en el visor público.
+                  Si alguna queda de lado, usa Girar en su tarjeta.
                 </span>
               </label>
 
@@ -1070,6 +1075,7 @@ export function AdminWorkbench({
                             url: item.preview_url || item.thumb_url,
                             title: item.title,
                             subtitle: `${item.year} · ${item.category} — ${item.caption}`,
+                            rotation: item.image_rotation,
                           })
                         }
                         className="group relative h-20 w-24 shrink-0 overflow-hidden rounded-lg border border-[#142B53]/15 bg-[#142B53]/10 cursor-pointer"
@@ -1080,7 +1086,8 @@ export function AdminWorkbench({
                           alt={item.title}
                           fill
                           unoptimized
-                          className="object-cover transition-transform group-hover:scale-105"
+                          style={photoRotationStyle(item.image_rotation)}
+                          className="object-cover"
                         />
                         <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
                           <Maximize2 className="h-4 w-4 text-white" />
@@ -1146,6 +1153,25 @@ export function AdminWorkbench({
                       </select>
 
                       <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => {
+                            const next = ((item.image_rotation || 0) + 90) % 360;
+                            runMutation(
+                              "update_media",
+                              { id: item.id, image_rotation: next },
+                              next === 0
+                                ? `«${item.title}» quedó derecha.`
+                                : `«${item.title}» girada ${next}°.`
+                            );
+                          }}
+                          className="inline-flex items-center gap-1 rounded border border-[#142B53]/25 bg-white px-2 py-1 text-[11px] font-bold text-[#142B53] hover:bg-[#F6F2E9]"
+                          title="Gira la foto 90 grados para enderezarla"
+                        >
+                          <RotateCw className="h-3 w-3" />
+                          Girar
+                        </button>
                         {item.year === 1996 && (
                           <select
                             aria-label={`Espacio en el frente para ${item.title}`}
@@ -1716,6 +1742,7 @@ export function AdminWorkbench({
                 alt={previewModal.title}
                 fill
                 unoptimized
+                style={photoRotationStyle(previewModal.rotation)}
                 className="object-contain"
               />
             </div>

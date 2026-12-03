@@ -10,6 +10,7 @@ import {
   ZoomOut,
   X,
 } from "lucide-react";
+import { photoRotationStyle } from "@/lib/photoOrientation";
 import type { MediaAsset } from "@/types/cms";
 
 export function LightboxModal({
@@ -195,6 +196,7 @@ export function LightboxModal({
                 current.preview_url.startsWith("/api/") ||
                 current.preview_url.includes("blob.vercel-storage.com")
               }
+              style={photoRotationStyle(current.image_rotation)}
               className="object-contain"
             />
           </div>

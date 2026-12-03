@@ -81,6 +81,8 @@ export interface MediaAsset {
   featured_at?: string;
   /** Espacio 1, 2 o 3 del frente de Galería 1996 en el inicio. */
   home_slot?: 1 | 2 | 3;
+  /** Giro del contenido de la foto, en cuartos de vuelta. El marco se queda recto. */
+  image_rotation?: 0 | 90 | 180 | 270;
   sort_order: number;
   rotation_deg: number;
   created_at: string;

@@ -6,7 +6,7 @@
  * - Falls back to local `.data/` when Blob is not configured.
  */
 
-import { get, list, put, type PutBlobResult } from "@vercel/blob";
+import { get, put, type PutBlobResult } from "@vercel/blob";
 
 const CMS_STATE_BLOB_KEY = "cambridge-1996/cms-state.json";
 
@@ -49,6 +49,17 @@ function isContentTypeProblem(error: unknown): boolean {
   return /content type|contentType|not allowed/i.test(errorText(error));
 }
 
+export function blobFailureMessage(error: unknown): string {
+  const detail = errorText(error).slice(0, 240);
+  if (/suspended|store is blocked|your store is blocked/i.test(detail)) {
+    return "El almacén de fotos de Vercel está suspendido. Hay que reactivarlo en Vercel, en Storage: el plan Hobby lo bloquea al pasar el límite gratis y, hasta que vuelva a estar activo, el sitio publicado no puede guardar fotos ni mensajes.";
+  }
+  if (/token|unauthorized|access denied|forbidden|invalid/i.test(detail)) {
+    return "El token de Vercel Blob no pudo escribir el archivo. Revisa BLOB_READ_WRITE_TOKEN en el proyecto publicado.";
+  }
+  return detail || "El almacén permanente no aceptó el archivo.";
+}
+
 function toAppUrl(pathname: string, blob: PutBlobResult): string {
   if (blob.url.includes(".public.")) {
     return blob.url;
@@ -56,11 +67,20 @@ function toAppUrl(pathname: string, blob: PutBlobResult): string {
   return `/api/blob?pathname=${encodeURIComponent(pathname)}`;
 }
 
+function noteIfSuspended(error: unknown): void {
+  if (/suspended|store is blocked|your store is blocked/i.test(errorText(error))) {
+    skipBlobUntil = Date.now() + 10 * 60_000;
+  }
+}
+
 async function putWithDetectedAccess(
   pathname: string,
   body: Buffer | string,
   contentType: string
 ): Promise<{ blob: PutBlobResult; access: BlobAccess }> {
+  if (Date.now() < skipBlobUntil) {
+    throw new Error("Vercel Blob: This store has been suspended.");
+  }
   const token = getToken();
   const attempts: BlobAccess[] = cachedAccess
     ? [cachedAccess, cachedAccess === "public" ? "private" : "public"]
@@ -81,6 +101,8 @@ async function putWithDetectedAccess(
     } catch (error) {
       cachedAccess = null;
       failures.push(error);
+      noteIfSuspended(error);
+      if (Date.now() < skipBlobUntil) break;
     }
   }
 
@@ -118,8 +140,8 @@ export async function uploadDataUrlToVercelBlob(
       storageMode: "vercel-blob",
     };
   } catch (error) {
-    console.error("[blob] upload failed", error);
-    return { url: dataUrl, storageMode: "static-memory" };
+    console.error("[blob] upload failed", errorText(error));
+    throw new Error(blobFailureMessage(error));
   }
 }
 
@@ -159,66 +181,52 @@ export async function saveJsonStateToVercelBlob(
     }
   }
 
-  const detail = errorText(lastError).slice(0, 220);
-  if (/token|unauthorized|access denied|forbidden|invalid/i.test(detail)) {
-    throw new Error(
-      "El token de Vercel Blob no pudo escribir el archivo. Revisa BLOB_READ_WRITE_TOKEN en el proyecto publicado."
-    );
-  }
-  throw new Error(
-    detail || "El almacén permanente no aceptó el archivo del sitio."
-  );
+  throw new Error(blobFailureMessage(lastError));
 }
+
+let stateLoadInFlight: Promise<unknown> | null = null;
+let skipBlobUntil = 0;
 
 export async function loadJsonStateFromVercelBlob<T>(): Promise<T | null> {
   if (!isVercelBlobConfigured()) return null;
+  if (stateLoadInFlight) return stateLoadInFlight as Promise<T | null>;
+
+  stateLoadInFlight = readCmsState<T>().finally(() => {
+    stateLoadInFlight = null;
+  });
+  return stateLoadInFlight as Promise<T | null>;
+}
+
+async function readCmsState<T>(): Promise<T | null> {
+  if (Date.now() < skipBlobUntil) return null;
   const token = getToken();
+  const accessModes: BlobAccess[] = cachedAccess
+    ? [cachedAccess]
+    : ["private", "public"];
 
-  try {
-    const listed = await list({
-      prefix: CMS_STATE_BLOB_KEY,
-      limit: 10,
-      token,
-    });
-    const match = listed.blobs.find((b) => b.pathname === CMS_STATE_BLOB_KEY);
-    if (!match) return null;
-
-    const accessModes: BlobAccess[] = cachedAccess
-      ? [cachedAccess]
-      : ["private", "public"];
-
-    for (const access of accessModes) {
-      try {
-        const result = await get(CMS_STATE_BLOB_KEY, {
-          access,
-          token,
-          useCache: false,
-        });
-        if (!result?.stream) continue;
-        cachedAccess = access;
-        const text = await new Response(result.stream).text();
-        return JSON.parse(text) as T;
-      } catch {
-        // try next access mode
+  // Read the known file directly. list() is an advanced Blob operation and
+  // was running on every page view, which suspends the Hobby store.
+  for (const access of accessModes) {
+    try {
+      const result = await get(CMS_STATE_BLOB_KEY, {
+        access,
+        token,
+        useCache: false,
+      });
+      if (!result?.stream) continue;
+      cachedAccess = access;
+      const text = await new Response(result.stream).text();
+      return JSON.parse(text) as T;
+    } catch (error) {
+      const detail = errorText(error);
+      console.error("[blob] load state failed", access, detail);
+      if (/suspended|store is blocked|your store is blocked/i.test(detail)) {
+        skipBlobUntil = Date.now() + 10 * 60_000;
+        return null;
       }
     }
-
-    // Fallback: public URL fetch (only works for public stores)
-    const bustUrl = `${match.url}${match.url.includes("?") ? "&" : "?"}t=${Date.now()}`;
-    const dataRes = await fetch(bustUrl, {
-      cache: "no-store",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        Pragma: "no-cache",
-      },
-    });
-    if (!dataRes.ok) return null;
-    return (await dataRes.json()) as T;
-  } catch (error) {
-    console.error("[blob] load state failed", error);
-    return null;
   }
+  return null;
 }
 
 export async function readBlobStream(

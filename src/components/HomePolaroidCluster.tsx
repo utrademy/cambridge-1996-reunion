@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { Expand } from "lucide-react";
 import { LightboxModal } from "./LightboxModal";
+import { photoRotationStyle } from "@/lib/photoOrientation";
 import type { MediaAsset } from "@/types/cms";
 
 const HISTORIA_DEFAULT_ITEMS: MediaAsset[] = [
@@ -209,6 +210,7 @@ export function HomePolaroidCluster({
                 fill
                 unoptimized={first.thumb_url.startsWith("data:")}
                 sizes="(max-width: 768px) 80vw, 440px"
+                style={photoRotationStyle(first.image_rotation)}
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-black/25 opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end justify-end p-2.5">
@@ -233,6 +235,7 @@ export function HomePolaroidCluster({
                 fill
                 unoptimized={second.thumb_url.startsWith("data:")}
                 sizes="(max-width: 768px) 55vw, 300px"
+                style={photoRotationStyle(second.image_rotation)}
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-black/25 opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end justify-end p-2">
@@ -285,6 +288,7 @@ export function HomePolaroidCluster({
                 fill
                 unoptimized={item.thumb_url.startsWith("data:")}
                 sizes="(max-width: 640px) 280px, 280px"
+                style={photoRotationStyle(item.image_rotation)}
                 className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
                   item.height > item.width ? "object-[center_22%]" : "object-center"
                 }`}
