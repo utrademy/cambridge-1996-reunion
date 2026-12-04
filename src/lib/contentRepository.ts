@@ -12,7 +12,7 @@ import {
   DEMO_SUBMISSIONS,
   COMMEMORATIVE_BUNNY_EMBED,
   DEMO_VIDEOS,
-  PREVIOUS_COMMEMORATIVE_VIDEO_ID,
+  PREVIOUS_COMMEMORATIVE_VIDEO_IDS,
 } from "@/data/fixtures";
 import { albumIdFor, normalizeYearAndCategory } from "./galleryCatalog";
 import { normalizeQuarter } from "./photoOrientation";
@@ -58,6 +58,23 @@ const LOCAL_STATE_FILE = path.join(process.cwd(), ".data", "cms-state.json");
 const TMP_STATE_FILE = path.join(os.tmpdir(), "cambridge96-cms-state.json");
 
 export { normalizeYearAndCategory };
+
+function applyCommemorativeCut(video: VideoItem): VideoItem {
+  if (video.slug !== "historia") return video;
+  const savedEmbed = video.embed_url?.trim() || "";
+  const useOfficialCut =
+    savedEmbed.length === 0 ||
+    PREVIOUS_COMMEMORATIVE_VIDEO_IDS.some((id) => savedEmbed.includes(id));
+  if (!useOfficialCut) return video;
+  return {
+    ...video,
+    provider: "external",
+    embed_url: COMMEMORATIVE_BUNNY_EMBED,
+    is_available: false,
+    poster_url: "/images/video-thumb-historia.png",
+    duration_label: "19 Dic. · 12:00",
+  };
+}
 
 function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore {
   const settings: SiteSettings = {
@@ -181,22 +198,10 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
     : structuredClone(DEMO_VIDEOS);
   const cleanedVideos: VideoItem[] = rawVideos.map((v) => {
     if (v.slug === "historia") {
-      const savedEmbed = v.embed_url?.trim() || "";
-      const useOfficialCut =
-        savedEmbed.length === 0 ||
-        savedEmbed.includes(PREVIOUS_COMMEMORATIVE_VIDEO_ID);
-      return {
+      return applyCommemorativeCut({
         ...v,
-        provider: useOfficialCut ? "external" : v.provider,
-        embed_url: useOfficialCut ? COMMEMORATIVE_BUNNY_EMBED : savedEmbed,
-        is_available: useOfficialCut ? true : v.is_available,
         poster_url: "/images/video-thumb-historia.png",
-        duration_label: useOfficialCut
-          ? "En línea"
-          : !v.is_available && (v.duration_label === "4:36" || !v.duration_label)
-            ? "Próximamente"
-            : v.duration_label,
-      };
+      });
     }
     if (v.slug === "reencuentro") {
       return {
@@ -730,6 +735,7 @@ export const contentRepository = {
   async getVideos(includeUnpublished = false): Promise<VideoItem[]> {
     const store = await getStore();
     return store.videos
+      .map(applyCommemorativeCut)
       .filter((v) => includeUnpublished || v.published)
       .sort((a, b) => a.sort_order - b.sort_order);
   },

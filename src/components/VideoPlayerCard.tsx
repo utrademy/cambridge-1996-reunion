@@ -120,7 +120,7 @@ export function VideoPlayerCard({
     gate.kind === "playable"
       ? video.duration_label
       : gate.kind === "countdown"
-        ? "19 Dic. 2026"
+        ? "19 Dic. · 12:00"
         : "Después del evento";
 
   return (
@@ -154,7 +154,7 @@ export function VideoPlayerCard({
                   <div className="flex items-center gap-2 min-w-0">
                     <Sparkles className="h-3.5 w-3.5 text-[#D9B875] shrink-0" />
                     <span className="truncate text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em]">
-                      Estreno el 19 de diciembre
+                      Estreno el 19 de diciembre, 12:00 del día
                     </span>
                   </div>
                   <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#F6F2E9]">
@@ -165,11 +165,11 @@ export function VideoPlayerCard({
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 pt-8 text-center">
                   <CalendarClock className="h-6 w-6 text-[#D9B875]" />
                   <p className="mt-2 max-w-sm font-serif text-base sm:text-xl font-bold leading-tight text-[#FCFBF7]">
-                    Este video estará disponible el día del encuentro
+                    Este video estará disponible el sábado 19 de diciembre al mediodía
                   </p>
                   <CountdownGrid unlockAt={gate.unlockAt} />
                   <p className="mt-2 text-[11px] sm:text-xs font-medium text-[#F6F2E9]/85">
-                    La cuenta llega a cero el sábado 19 de diciembre de 2026
+                    La cuenta llega a cero el sábado 19 de diciembre de 2026, a las 12:00 del día
                   </p>
                 </div>
               </>

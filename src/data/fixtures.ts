@@ -182,10 +182,13 @@ export const DEMO_MEDIA_ASSETS: MediaAsset[] = [
 
 /** Bunny Stream embed for the commemorative film. Swap this URL when a new cut is ready. */
 export const COMMEMORATIVE_BUNNY_EMBED =
-  "https://player.mediadelivery.net/embed/807632/21fd2226-ae76-4851-b12c-32b4a0793965?autoplay=false&loop=false&muted=true&preload=false&responsive=true";
+  "https://player.mediadelivery.net/embed/807632/83d53cac-7e40-4fe2-88bb-727fdf768349?autoplay=false&loop=false&muted=true&preload=false&responsive=true";
 
-/** Previous official cut. Replaced on read so a saved CMS copy does not keep yesterday's video. */
-export const PREVIOUS_COMMEMORATIVE_VIDEO_ID = "80be9628-fa6d-4484-a0e9-20b0fb122d7d";
+/** Older cuts. Replaced on read so a saved CMS copy picks up the latest film. */
+export const PREVIOUS_COMMEMORATIVE_VIDEO_IDS = [
+  "80be9628-fa6d-4484-a0e9-20b0fb122d7d",
+  "21fd2226-ae76-4851-b12c-32b4a0793965",
+];
 
 export const DEMO_VIDEOS: VideoItem[] = [
   {
@@ -198,8 +201,8 @@ export const DEMO_VIDEOS: VideoItem[] = [
     provider: "external",
     embed_url: COMMEMORATIVE_BUNNY_EMBED,
     poster_url: "/images/video-thumb-historia.png",
-    duration_label: "En línea",
-    is_available: true,
+    duration_label: "19 Dic. · 12:00",
+    is_available: false,
     published: true,
     sort_order: 1,
     updated_at: "2026-11-28T16:00:00.000Z",

@@ -1,7 +1,7 @@
 import type { VideoItem } from "@/types/cms";
 
-/** Colombia (UTC−5, sin horario de verano). El conmemorativo se abre ese día. */
-export const COMMEMORATIVE_UNLOCK_AT = "2026-12-19T00:00:00-05:00";
+/** Colombia (UTC−5). El promo se abre el sábado 19 de diciembre a las 12:00 del día. */
+export const COMMEMORATIVE_UNLOCK_AT = "2026-12-19T12:00:00-05:00";
 
 export type VideoGate =
   | { kind: "playable" }
@@ -22,7 +22,9 @@ export function videoGate(
     return { kind: "after-event" };
   }
 
-  if (unlocked && video.embed_url) {
+  // Hidden until noon on Dec 19. An admin can show it early with is_available.
+  // Hiding it again resumes the countdown. Noon on the 19th opens it anyway.
+  if (video.embed_url && (unlocked || video.is_available)) {
     return { kind: "playable" };
   }
   return { kind: "countdown", unlockAt };

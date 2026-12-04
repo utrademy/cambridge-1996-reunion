@@ -164,7 +164,7 @@ export default async function HomePage() {
   const videosBadge =
     historiaGate?.kind === "playable"
       ? "Conmemorativo en línea"
-      : "Estreno el 19 de diciembre";
+      : "Estreno el 19 de diciembre, 12:00";
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F2E9]">
@@ -812,7 +812,7 @@ export default async function HomePage() {
                       ) : (
                         <div className="absolute top-0 inset-x-0 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#142B53] via-[#A52728] to-[#142B53] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white shadow">
                           <Clock className="h-3 w-3 text-[#D9B875]" />
-                          <span>19 de diciembre</span>
+                          <span>19 dic. · 12:00</span>
                         </div>
                       )}
 

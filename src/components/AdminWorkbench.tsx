@@ -38,6 +38,7 @@ import {
   defaultCategoryForYear,
   GALLERY_DESTINATIONS,
 } from "@/lib/galleryCatalog";
+import { COMMEMORATIVE_BUNNY_EMBED } from "@/data/fixtures";
 import { processImageForFreeTier } from "@/lib/imageOptimizer";
 import { photoRotationStyle } from "@/lib/photoOrientation";
 import type {
@@ -2175,7 +2176,7 @@ function VideoAdminEditor({
 
       <div>
         <label className="block text-xs font-bold text-[#142B53]">
-          URL o embed (YouTube, Vimeo o Bunny). El conmemorativo sigue bloqueado en el sitio hasta el 19 de diciembre; el del reencuentro dice «después del evento» hasta que lo habilites ese día.
+          URL o embed (YouTube, Vimeo o Bunny). El conmemorativo sigue oculto y la cuenta corre hasta el sábado 19 de diciembre a las 12:00 del día. Ahí se muestra solo. El del reencuentro dice «después del evento» hasta que lo habilites.
         </label>
         <input
           type="text"
@@ -2206,10 +2207,42 @@ function VideoAdminEditor({
               onChange={(e) => setIsAvailable(e.target.checked)}
               className="h-4 w-4"
             />
-            <span>Habilitar reproductor público</span>
+            <span>
+              {video.slug === "historia"
+                ? "Mostrarlo antes del 19 de diciembre"
+                : "Habilitar reproductor público"}
+            </span>
           </label>
         </div>
       </div>
+
+      {video.slug === "historia" && (
+        <button
+          type="button"
+          onClick={() => {
+            setEmbedUrl(COMMEMORATIVE_BUNNY_EMBED);
+            setIsAvailable(!isAvailable);
+            onSave({
+              slug: video.slug,
+              title,
+              subtitle,
+              description,
+              embed_url: COMMEMORATIVE_BUNNY_EMBED,
+              duration_label: durationLabel,
+              is_available: !isAvailable,
+            });
+          }}
+          className={`w-full min-h-[42px] rounded-lg px-4 py-2 text-sm font-semibold text-white ${
+            isAvailable
+              ? "bg-[#142B53] hover:bg-[#1B396E]"
+              : "bg-[#A52728] hover:bg-[#8B1E1F]"
+          }`}
+        >
+          {isAvailable
+            ? "Ocultar video y seguir la cuenta regresiva"
+            : "Habilitar video ahora"}
+        </button>
+      )}
 
       <div>
         <label className="block text-xs font-bold text-[#142B53]">
