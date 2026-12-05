@@ -29,14 +29,6 @@ import type { GalleryYear, MediaCategory } from "@/types/cms";
 
 type ShareMode = "foto" | "mensaje";
 
-function readYear(value: string | null): GalleryYear {
-  const year = Number(value);
-  if (year === 1996 || year === 2016 || year === 2023 || year === 2026) {
-    return year;
-  }
-  return 2026;
-}
-
 export function ShareMemoryForm() {
   const search = useSearchParams();
   const mode: ShareMode | null =
@@ -45,13 +37,12 @@ export function ShareMemoryForm() {
       : search.get("tipo") === "mensaje"
         ? "mensaje"
         : null;
-  const initialYear = readYear(search.get("anio"));
 
   if (!mode) {
     return <ShareChoice />;
   }
 
-  return <ShareForm mode={mode} initialYear={initialYear} />;
+  return <ShareForm mode={mode} />;
 }
 
 function ShareChoice() {
@@ -88,21 +79,15 @@ function ShareChoice() {
   );
 }
 
-function ShareForm({
-  mode,
-  initialYear,
-}: {
-  mode: ShareMode;
-  initialYear: GalleryYear;
-}) {
+function ShareForm({ mode }: { mode: ShareMode }) {
   const [submitterName, setSubmitterName] = useState("");
   const [graduationInfo, setGraduationInfo] = useState("Promoción 1996");
   const [title, setTitle] = useState("");
   const [messageContent, setMessageContent] = useState("");
   const [photoNote, setPhotoNote] = useState("");
-  const [yearSuggestion, setYearSuggestion] = useState<GalleryYear>(initialYear);
+  const [yearSuggestion, setYearSuggestion] = useState<GalleryYear>(1996);
   const [categorySuggestion, setCategorySuggestion] = useState<MediaCategory>(
-    defaultCategoryForYear(initialYear)
+    defaultCategoryForYear(1996)
   );
   const [consentPublic, setConsentPublic] = useState(false);
   const [consentPrivacy, setConsentPrivacy] = useState(false);
@@ -304,7 +289,10 @@ function ShareForm({
             <p className="font-bold">Cómo compartir una foto</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5">
               <li>Escribe tu nombre.</li>
-              <li>Elige la galería y el álbum.</li>
+              <li>
+                La foto queda en la galería 1996. Cámbiala solo si es de otro
+                año.
+              </li>
               <li>Selecciona la foto. Si quedó de lado, usa Girar.</li>
               <li>
                 La nota es opcional. Si la escribes, solo aparece debajo de la
@@ -403,6 +391,9 @@ function ShareForm({
                   </option>
                 ))}
               </select>
+              <p className="mt-1 text-xs text-[#142B53]/70">
+                Si no cambias nada, la foto entra al álbum de 1996.
+              </p>
             </div>
             <div>
               <label className="block text-xs font-bold text-[#142B53]" htmlFor="album">

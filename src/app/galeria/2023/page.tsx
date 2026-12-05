@@ -47,7 +47,7 @@ export default async function Galeria2023Page() {
                 Ver Encuentro 20 años →
               </Link>
               <Link
-                href="/compartir?tipo=foto&anio=2023"
+                href="/compartir?tipo=foto"
                 className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md bg-[#A52728] px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#8B1E1F] transition"
               >
                 <Plus className="h-4 w-4" />
