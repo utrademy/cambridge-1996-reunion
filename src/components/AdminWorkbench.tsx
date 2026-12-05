@@ -2049,7 +2049,9 @@ function SubmissionModerationCard({
 
             <div className="mt-3">
               <label className="block text-[11px] font-bold uppercase text-[#142B53]/80">
-                Mensaje / Pie de foto
+                {submission.submission_type === "photo"
+                  ? "Nota de la foto (opcional, se ve al abrirla)"
+                  : "Mensaje"}
               </label>
               <textarea
                 rows={2}

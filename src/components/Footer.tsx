@@ -43,8 +43,8 @@ export function Footer() {
                 <Film className="h-4 w-4" />
               </Link>
               <Link
-                href="/compartir"
-                aria-label="Dejar un mensaje"
+                href="/historias"
+                aria-label="Recuerdos y mensajes"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/5 text-[#F6F2E9] transition hover:border-[#D9B875] hover:bg-white/15"
               >
                 <HeartHandshake className="h-4 w-4" />

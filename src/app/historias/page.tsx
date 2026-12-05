@@ -41,11 +41,11 @@ export default async function HistoriasPage() {
             </div>
 
             <Link
-              href="/compartir"
+              href="/compartir?tipo=mensaje"
               className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-md bg-[#A52728] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#8B1E1F]"
             >
               <Plus className="h-4 w-4" />
-              <span>Compartir mi recuerdo</span>
+              <span>Compartir mensaje</span>
             </Link>
           </div>
 

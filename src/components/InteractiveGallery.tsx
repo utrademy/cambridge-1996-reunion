@@ -161,11 +161,11 @@ export function InteractiveGallery({
           </p>
           <div className="mt-6">
             <Link
-              href="/compartir"
+              href={`/compartir?tipo=foto&anio=${year}`}
               className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-[#A52728] px-5 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-[#8B1E1F] transition"
             >
               <Plus className="h-4 w-4" />
-              <span>Subir fotografía para este álbum</span>
+              <span>Compartir foto</span>
             </Link>
           </div>
         </div>

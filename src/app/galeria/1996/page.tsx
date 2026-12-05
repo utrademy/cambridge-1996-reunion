@@ -49,11 +49,11 @@ export default async function Galeria1996Page() {
                 Ver Galería 2026 →
               </Link>
               <Link
-                href="/compartir"
+                href="/compartir?tipo=foto&anio=1996"
                 className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md bg-[#A52728] px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#8B1E1F] transition"
               >
                 <Plus className="h-4 w-4" />
-                <span>Aportar foto de 1996</span>
+                <span>Compartir foto</span>
               </Link>
             </div>
           </div>

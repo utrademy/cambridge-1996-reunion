@@ -981,8 +981,14 @@ export const contentRepository = {
           album_id: albumIdFor(norm.year, norm.category),
           year: norm.year,
           category: norm.category,
-          title: item.title,
-          caption: `${item.message_content} — Compartido por ${item.submitter_name}`,
+          title: item.title.trim() || `Foto de ${item.submitter_name}`,
+          caption:
+            item.submission_type === "photo"
+              ? item.message_content.trim() ||
+                `Compartida por ${item.submitter_name}.`
+              : item.message_content.trim()
+                ? `${item.message_content.trim()} — Compartido por ${item.submitter_name}`
+                : `Compartido por ${item.submitter_name}`,
           decade_tag: `${norm.year} · ${norm.category}`,
           thumb_url: thumbUrl,
           preview_url: imageUrl,

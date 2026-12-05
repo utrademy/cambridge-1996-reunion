@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { HeartHandshake } from "lucide-react";
 import { Footer } from "@/components/Footer";
@@ -6,9 +6,9 @@ import { Navbar } from "@/components/Navbar";
 import { ShareMemoryForm } from "@/components/ShareMemoryForm";
 
 export const metadata: Metadata = {
-  title: "Dejar un mensaje — Promoción 1996",
+  title: "Compartir — Promoción 1996",
   description:
-    "Deja un mensaje para la Promoción 1996. Si quieres, adjunta también una fotografía para la galería.",
+    "Comparte una foto para un álbum o un mensaje de texto para Recuerdos. Son dos envíos distintos.",
 };
 
 export default function CompartirPage() {
@@ -21,20 +21,24 @@ export default function CompartirPage() {
           <div className="mb-8">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#A52728]">
               <HeartHandshake className="h-4 w-4" />
-              <span>Participación de Exalumnos · Moderación Previa</span>
+              <span>Participación de exalumnos · El comité revisa antes de publicar</span>
             </div>
             <h1 className="mt-2 font-serif text-3xl sm:text-5xl font-bold text-[#142B53]">
-              Dejar un mensaje
+              Compartir
             </h1>
             <p className="mt-2 text-sm sm:text-base text-[#111827]/80">
-              Escribe un mensaje para tus compañeros. No hace falta elegir
-              álbum: los mensajes se publican en Recuerdos, después de que el
-              comité los apruebe. Si también quieres compartir una foto, márcalo
-              en el formulario y elige la galería solo para esa foto.
+              Hay dos cosas distintas. Una foto va a un álbum. Un mensaje va a
+              Recuerdos. No se envían las dos al mismo tiempo.
             </p>
           </div>
 
-          <ShareMemoryForm />
+          <Suspense
+            fallback={
+              <p className="text-sm text-[#142B53]">Cargando el formulario…</p>
+            }
+          >
+            <ShareMemoryForm />
+          </Suspense>
         </div>
       </main>
 

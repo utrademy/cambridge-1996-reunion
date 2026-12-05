@@ -253,16 +253,7 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right: Red CTA "Compartir" & Mobile Hamburger */}
         <div className="flex items-center gap-3">
-          <Link
-            href="/compartir"
-            onClick={() => setActiveHash("")}
-            className="hidden sm:inline-flex min-h-[40px] items-center justify-center rounded-md bg-[#A52728] px-5 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#8B1E1F] hover:-translate-y-0.5 active:translate-y-0"
-          >
-            Dejar mensaje
-          </Link>
-
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -318,18 +309,6 @@ export function Navbar() {
                 </React.Fragment>
               );
             })}
-            <div className="pt-3">
-              <Link
-                href="/compartir"
-                onClick={() => {
-                  setMobileOpen(false);
-                  setActiveHash("");
-                }}
-                className="flex min-h-[46px] w-full items-center justify-center rounded-md bg-[#A52728] px-5 py-3 text-base font-semibold text-white shadow-md hover:bg-[#8B1E1F]"
-              >
-                Dejar un mensaje
-              </Link>
-            </div>
           </nav>
         </div>
       )}

@@ -12,7 +12,6 @@ import {
   Music,
   PartyPopper,
   Play,
-  Plus,
   Sparkles,
   Utensils,
 } from "lucide-react";
@@ -902,11 +901,10 @@ export default async function HomePage() {
                 </p>
               </div>
               <Link
-                href="/compartir"
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-md bg-[#A52728] px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-[#8B1E1F] hover:-translate-y-0.5"
+                href="/historias"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md border border-[#142B53]/25 bg-[#FCFBF7] px-5 py-2.5 text-sm font-semibold text-[#142B53] hover:bg-[#142B53] hover:text-white"
               >
-                <Plus className="h-4 w-4" />
-                <span>Compartir mi recuerdo</span>
+                Ver mensajes
               </Link>
             </div>
 

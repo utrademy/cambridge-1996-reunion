@@ -45,7 +45,10 @@ async function verify() {
     { path: "/videos/historia", mustContain: ["Video Conmemorativo"] },
     { path: "/videos/reencuentro", mustContain: ["El Reencuentro 2026"] },
     { path: "/historias", mustContain: ["Recuerdos y Mensajes"] },
-    { path: "/compartir", mustContain: ["Dejar un mensaje"] },
+    {
+      path: "/compartir",
+      mustContain: ["Compartir una foto", "Compartir un mensaje"],
+    },
     {
       path: "/privacidad",
       mustContain: ["Aviso de Privacidad y Uso de Fotografías"],

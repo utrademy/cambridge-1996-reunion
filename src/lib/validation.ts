@@ -96,13 +96,11 @@ export const submissionSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(2, "Agrega un título breve para tu recuerdo o fotografía.")
     .max(200, "El título no debe exceder 200 caracteres."),
   message_content: z
     .string()
     .trim()
-    .min(3, "Agrega una breve descripción o mensaje (mínimo 3 caracteres).")
-    .max(3000, "El relato no debe superar 3000 caracteres."),
+    .max(3000, "El texto no debe superar 3000 caracteres."),
   category_suggestion: z.enum([
     "Anuario",
     "Compañeros",
@@ -138,6 +136,23 @@ export const submissionSchema = z.object({
   }),
   allow_download: z.boolean().default(false),
   honeypot: z.string().max(0, "Detección anti-spam activada.").optional(),
+}).superRefine((data, ctx) => {
+  if (data.submission_type === "story") {
+    if (data.title.trim().length < 2) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["title"],
+        message: "Agrega un título breve para tu mensaje.",
+      });
+    }
+    if (data.message_content.trim().length < 3) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["message_content"],
+        message: "Escribe el mensaje que quieres compartir.",
+      });
+    }
+  }
 });
 
 export function photoRequiredMessage(data: {
@@ -146,7 +161,7 @@ export function photoRequiredMessage(data: {
 }): string | null {
   if (data.submission_type === "story") return null;
   if (data.media_preview_url && data.media_preview_url.length > 0) return null;
-  return "Para enviar una fotografía tienes que adjuntar el archivo. Si solo quieres dejar un mensaje, envíalo sin foto.";
+  return "Para compartir una fotografía tienes que adjuntar el archivo.";
 }
 
 export const siteSettingsUpdateSchema = z.object({
