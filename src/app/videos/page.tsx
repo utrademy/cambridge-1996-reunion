@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Videos Conmemorativos — Promoción 1996",
   description:
-    "Video Conmemorativo (1996 – 2026) y El Reencuentro 2026 de la Promoción 1996 del New Cambridge School.",
+    "Dos videos para este reencuentro: una sorpresa que se revela el día del evento, y el recuerdo del encuentro, unos días después.",
 };
 
 export default async function VideosIndexPage() {
@@ -36,7 +36,12 @@ export default async function VideosIndexPage() {
               </h1>
               <div className="mt-2.5 h-[3px] w-12 bg-[#A52728]" />
               <p className="mt-3 text-sm sm:text-base text-[#111827]/80 max-w-2xl">
-                Revive nuestra historia desde 1996 hasta hoy y el registro audiovisual del gran reencuentro de los 30 años.
+                Tenemos dos videos para abrazar esta historia. El primero es un
+                secreto que guardamos con cariño: el video conmemorativo, una
+                sorpresa que se revela el día del evento para emocionarnos
+                juntos. El segundo llega unos días después: el video del
+                reencuentro, para volver a sentir lo que vivimos y recordarlo
+                para siempre.
               </p>
             </div>
 

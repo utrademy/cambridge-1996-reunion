@@ -37,7 +37,7 @@ describe("Promoción 1996 — New Cambridge School (30 Years Reunion) Suite", ()
     );
     assert.ok(
       fixturesSource.includes(
-        "Las fotografías guardan nuestros rostros. Los recuerdos conservan lo que vivimos juntos."
+        "La vida no es la que uno vivió sino la que uno recuerda"
       )
     );
   });

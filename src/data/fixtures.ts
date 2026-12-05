@@ -28,7 +28,7 @@ export const DEMO_SITE_SETTINGS: SiteSettings = {
   hero_subtitle:
     "Distintos caminos. Los mismos recuerdos. Una generación para siempre.",
   central_quote:
-    "Las fotografías guardan nuestros rostros. Los recuerdos conservan lo que vivimos juntos.",
+    "La vida no es la que uno vivió sino la que uno recuerda y cómo la recuerda para contarla",
   menu_summary:
     "Almuerzo especial de tres tiempos en el restaurante del colegio (sopa de cebolla gratinada, cordon bleu con puré y reducción de vino, y crème brûlée con limonada de coco con cereza), seguido a las 5:00 p. m. por recorrido en chiva con papayera y desde las 6:00 p. m. hasta la medianoche nuestra gran fiesta de egresados en el Salón Andalucía del Club Campestre.",
   menu_chef_pending: true,

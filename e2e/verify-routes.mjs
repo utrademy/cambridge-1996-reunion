@@ -23,7 +23,7 @@ async function verify() {
       mustContain: [
         "30 años después, la historia nos vuelve a reunir.",
         "Distintos caminos. Los mismos recuerdos. Una generación para siempre.",
-        "Las fotografías guardan nuestros rostros. Los recuerdos conservan lo que vivimos juntos.",
+        "La vida no es la que uno vivió sino la que uno recuerda",
         "Sábado, 19 de diciembre de 2026",
         "1:30 p. m.",
         "5:00 p. m.",

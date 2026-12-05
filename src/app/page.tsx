@@ -303,8 +303,10 @@ export default async function HomePage() {
                 </h2>
                 <div className="mt-3 h-[3px] w-12 bg-[#A52728]" />
                 <p className="mt-4 text-base sm:text-lg leading-relaxed text-[#1F2937]">
-                  Un recorrido por los momentos, lugares y personas que hicieron
-                  inolvidable nuestra generación.
+                  Esta es la historia que nos hizo quienes somos: los pasillos,
+                  las risas, los birretes al aire y cada compañero que se quedó
+                  en el corazón. Treinta años después, volvemos a mirarla
+                  juntos, porque una generación así no se olvida.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <a
@@ -407,8 +409,10 @@ export default async function HomePage() {
                 </h2>
                 <div className="mt-3 h-[3px] w-12 bg-[#A52728]" />
                 <p className="mt-4 text-base sm:text-lg leading-relaxed text-[#1F2937]">
-                  Revive con nosotros la historia de la promoción 1996 y todo lo
-                  que nos une 30 años después.
+                  Un secreto que guardamos con el corazón para el día del
+                  encuentro. Ahí están los pasillos, las risas y treinta años
+                  de una generación que no se olvida. Se revela el sábado 19
+                  de diciembre, al mediodía, para vivirlo juntos.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
@@ -473,7 +477,7 @@ export default async function HomePage() {
 
         {/* =====================================================================
             CENTRAL QUOTE BANNER (Torn Paper Strip matching V2)
-            "Las fotografías guardan nuestros rostros. Los recuerdos conservan lo que vivimos juntos."
+            "La vida no es la que uno vivió sino la que uno recuerda y cómo la recuerda para contarla" — Gabriel García Márquez
            ===================================================================== */}
         <section
           aria-label="Frase conmemorativa"
@@ -487,12 +491,15 @@ export default async function HomePage() {
               >
                 “
               </span>
-              <span className="font-serif italic text-xl sm:text-2xl md:text-[1.7rem] font-medium leading-snug text-[#0E1E38]">
-                Las fotografías guardan nuestros rostros.
-                <br className="hidden sm:inline" /> Los recuerdos conservan lo
-                que vivimos juntos.”
+              <span className="font-serif italic text-xl sm:text-2xl md:text-[1.65rem] font-medium leading-snug text-[#0E1E38]">
+                La vida no es la que uno vivió sino la que uno recuerda
+                <br className="hidden sm:inline" /> y cómo la recuerda para
+                contarla”
               </span>
             </blockquote>
+            <p className="mt-3 font-serif text-base sm:text-lg font-semibold tracking-wide text-[#8A6414]">
+              Gabriel García Márquez
+            </p>
           </div>
         </section>
 
