@@ -838,13 +838,13 @@ export function AdminWorkbench({
 
               <div>
                 <label className="block text-xs font-bold uppercase text-[#142B53]">
-                  4. Descripción breve (Opcional)
+                  4. Nota de la foto (opcional)
                 </label>
                 <input
                   type="text"
                   value={uploadCustomCaption}
                   onChange={(e) => setUploadCustomCaption(e.target.value)}
-                  placeholder="Ej. Celebrando nuestra amistad"
+                  placeholder="Solo acompaña la foto. No crea un relato."
                   className="mt-1 w-full rounded-lg border border-[#142B53]/25 bg-white px-3 py-2 text-sm"
                 />
               </div>
@@ -1284,7 +1284,7 @@ export function AdminWorkbench({
                             />
                           </label>
                           <label className="block text-[11px] font-bold text-[#142B53]">
-                            Descripción
+                            Nota de la foto (opcional)
                             <textarea
                               value={mediaEdit.caption}
                               rows={3}
@@ -1296,6 +1296,9 @@ export function AdminWorkbench({
                               }
                               className="mt-1 w-full rounded border border-[#142B53]/25 bg-white px-2 py-1.5 text-sm font-normal"
                             />
+                            <span className="mt-1 block font-normal text-[#111827]/65">
+                              Se ve al abrir la foto. No se publica en Recuerdos.
+                            </span>
                           </label>
                           <div className="flex justify-end gap-2">
                             <button
@@ -1881,7 +1884,10 @@ function SubmissionModerationCard({
 
   const imageUrl = submission.media_preview_url || submission.media_thumb_url;
   const thumbUrl = submission.media_thumb_url || submission.media_preview_url;
-  const messageOnly = submission.submission_type === "story" && !imageUrl;
+  const messageOnly =
+    !imageUrl &&
+    (submission.submission_type === "story" ||
+      submission.submission_type === "both");
 
   const handleApproveClick = async () => {
     if (messageOnly) {
@@ -1968,11 +1974,7 @@ function SubmissionModerationCard({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded bg-[#142B53] px-2.5 py-0.5 text-xs font-bold text-[#D9B875]">
-                  {submission.submission_type === "both"
-                    ? "FOTO + RELATO"
-                    : submission.submission_type === "photo"
-                      ? "SOLO FOTO"
-                      : "SOLO RELATO"}
+                  {messageOnly ? "SOLO RELATO" : "SOLO FOTO"}
                 </span>
                 <span className="text-xs text-[#111827]/75">
                   Enviado por: <strong>{submission.submitter_name}</strong> (
@@ -2049,9 +2051,9 @@ function SubmissionModerationCard({
 
             <div className="mt-3">
               <label className="block text-[11px] font-bold uppercase text-[#142B53]/80">
-                {submission.submission_type === "photo"
-                  ? "Nota de la foto (opcional, se ve al abrirla)"
-                  : "Mensaje"}
+                {messageOnly
+                  ? "Mensaje"
+                  : "Nota de la foto (opcional). Solo acompaña la foto. No crea un relato."}
               </label>
               <textarea
                 rows={2}
@@ -2138,21 +2140,46 @@ function VideoAdminEditor({
         </span>
       </div>
 
-      {/* Preview of current HD thumbnail */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#142B53]/20 bg-[#0E1E38]">
-        <Image
-          src={video.poster_url}
-          alt={video.title}
-          fill
-          unoptimized
-          className="object-cover"
-        />
-        {!isAvailable && (
-          <div className="absolute top-3 left-3 rounded-md bg-[#A52728] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow">
-            Aún no público
+      {video.slug === "historia" && embedUrl ? (
+        <div>
+          <p className="text-xs font-bold leading-relaxed text-[#142B53]">
+            Vista previa del comité. El público no ve este reproductor: sigue
+            la cuenta regresiva y el video se publica solo el sábado 19 de
+            diciembre a las 12:00 del día.
+          </p>
+          <div className="relative mt-2 aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#142B53]/20 bg-[#0E1E38]">
+            <iframe
+              src={embedUrl}
+              title={`Vista previa privada de ${video.title}`}
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+              className="absolute inset-0 h-full w-full border-0"
+            />
+            {!isAvailable && (
+              <div className="pointer-events-none absolute top-3 left-3 rounded-md bg-[#A52728] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow">
+                Aún no público
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#142B53]/20 bg-[#0E1E38]">
+          <Image
+            src={video.poster_url}
+            alt={video.title}
+            fill
+            unoptimized
+            className="object-cover"
+          />
+          {!isAvailable && (
+            <div className="absolute top-3 left-3 rounded-md bg-[#A52728] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow">
+              Aún no público
+            </div>
+          )}
+        </div>
+      )}
 
       <div>
         <label className="block text-xs font-bold text-[#142B53]">Título</label>
@@ -2242,7 +2269,7 @@ function VideoAdminEditor({
         >
           {isAvailable
             ? "Ocultar video y seguir la cuenta regresiva"
-            : "Habilitar video ahora"}
+            : "Publicar video ahora"}
         </button>
       )}
 

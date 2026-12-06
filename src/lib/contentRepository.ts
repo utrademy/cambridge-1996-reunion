@@ -216,12 +216,26 @@ function sanitizeAndMigrateStore(raw: Partial<RepositoryStore>): RepositoryStore
     return v;
   });
 
+  const photoNoteStoryIds = new Set(
+    (Array.isArray(raw.submissions) ? raw.submissions : [])
+      .filter(
+        (submission) =>
+          submission.submission_type !== "story" &&
+          Boolean(submission.media_preview_url || submission.media_thumb_url)
+      )
+      .map((submission) => `story-sub-${submission.id}`)
+  );
+  const stories = mergeEditorialStories(
+    raw.stories,
+    raw.removedStoryIds
+  ).filter((story) => !photoNoteStoryIds.has(story.id));
+
   return {
     settings,
     albums: existingAlbums,
     media: cleanedMedia,
     videos: cleanedVideos,
-    stories: mergeEditorialStories(raw.stories, raw.removedStoryIds),
+    stories,
     submissions: Array.isArray(raw.submissions)
       ? raw.submissions
       : structuredClone(DEMO_SUBMISSIONS),
@@ -942,8 +956,15 @@ export const contentRepository = {
     }
 
     if (status === "approved") {
-      if (item.submission_type === "story" || item.submission_type === "both") {
-        const storyId = `story-sub-${item.id}`;
+      const hasPhoto = Boolean(item.media_preview_url || item.media_thumb_url);
+      // A photo note explains the picture. It is not a Recuerdos message,
+      // even when an older submission was saved as "both".
+      const createsStory =
+        item.submission_type === "story" ||
+        (item.submission_type === "both" && !hasPhoto);
+      const storyId = `story-sub-${item.id}`;
+
+      if (createsStory) {
         const existingStoryIdx = store.stories.findIndex(
           (s) => s.id === storyId
         );
@@ -956,7 +977,7 @@ export const contentRepository = {
           title: item.title,
           excerpt: item.message_content.slice(0, 175),
           content: item.message_content,
-          year_tag: messageOnly ? "1996 – 2026" : String(norm.year),
+          year_tag: "1996 – 2026",
           published: true,
           sort_order: 0,
           created_at: new Date().toISOString(),
@@ -966,9 +987,17 @@ export const contentRepository = {
         } else {
           store.stories.unshift(storyData);
         }
+      } else {
+        const hadMistakenStory = store.stories.some((s) => s.id === storyId);
+        if (hadMistakenStory) {
+          store.stories = store.stories.filter((s) => s.id !== storyId);
+          store.removedStoryIds = Array.from(
+            new Set([...(store.removedStoryIds ?? []), storyId])
+          );
+        }
       }
 
-      if (!messageOnly && (item.media_preview_url || item.media_thumb_url)) {
+      if (!messageOnly && hasPhoto) {
         const imageUrl = item.media_preview_url || item.media_thumb_url || "";
         const thumbUrl = item.media_thumb_url || imageUrl;
         // Avoid duplicate media entry if re-approving the same submission
@@ -983,12 +1012,8 @@ export const contentRepository = {
           category: norm.category,
           title: item.title.trim() || `Foto de ${item.submitter_name}`,
           caption:
-            item.submission_type === "photo"
-              ? item.message_content.trim() ||
-                `Compartida por ${item.submitter_name}.`
-              : item.message_content.trim()
-                ? `${item.message_content.trim()} — Compartido por ${item.submitter_name}`
-                : `Compartido por ${item.submitter_name}`,
+            item.message_content.trim() ||
+            `Compartida por ${item.submitter_name}.`,
           decade_tag: `${norm.year} · ${norm.category}`,
           thumb_url: thumbUrl,
           preview_url: imageUrl,

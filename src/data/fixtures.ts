@@ -182,12 +182,13 @@ export const DEMO_MEDIA_ASSETS: MediaAsset[] = [
 
 /** Bunny Stream embed for the commemorative film. Swap this URL when a new cut is ready. */
 export const COMMEMORATIVE_BUNNY_EMBED =
-  "https://player.mediadelivery.net/embed/807632/83d53cac-7e40-4fe2-88bb-727fdf768349?autoplay=false&loop=false&muted=true&preload=false&responsive=true";
+  "https://player.mediadelivery.net/embed/807632/fc9873c3-e644-4ab3-af2a-9cbf2e5f34a9?autoplay=false&loop=false&muted=true&preload=false&responsive=true";
 
 /** Older cuts. Replaced on read so a saved CMS copy picks up the latest film. */
 export const PREVIOUS_COMMEMORATIVE_VIDEO_IDS = [
   "80be9628-fa6d-4484-a0e9-20b0fb122d7d",
   "21fd2226-ae76-4851-b12c-32b4a0793965",
+  "83d53cac-7e40-4fe2-88bb-727fdf768349",
 ];
 
 export const DEMO_VIDEOS: VideoItem[] = [
